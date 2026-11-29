@@ -204,18 +204,19 @@ install_dotfiles() {
 
   # Icon themes generated from installed ones (source: config/rofi/recolor-gruvbox.sh).
   # Each is Gruvbox-Plus-Dark's small icons recolored to one theme's colors, used by that rofi theme:
-  #   Gruvbox-Plus-CRT   hacker_crt green  (rofi/themes/hacker_crt.rasi)
-  #   Gruvbox-Plus-Nord  Nord frost blue   (rofi/themes/nord.rasi)
+  #   Gruvbox-Plus-CRT     hacker_crt green (rofi/themes/hacker_crt.rasi)
+  #   Gruvbox-Plus-Nord    Nord frost blue  (rofi/themes/nord.rasi)
+  #   Gruvbox-Plus-Isabel  isabel blue      (rofi/themes/isabel.rasi)
   # Generated rather than committed: each is a ~125MB copy of the whole theme.
   if [[ -d /usr/share/icons/Gruvbox-Plus-Dark ]]; then
-    for spec in "CRT 33ff33 0a2a0a" "Nord 88c0d0 2e3440"; do
+    for spec in "CRT 33ff33 0a2a0a" "Nord 88c0d0 2e3440" "Isabel 4889be 14171c"; do
       read -r name bright dark <<< "$spec"
       msg "Generating Gruvbox-Plus-$name icons in ~/.local/share/icons"
       bash "$DOTS/config/rofi/recolor-gruvbox.sh" "$name" "$bright" "$dark" >/dev/null \
         || warn "generating Gruvbox-Plus-$name failed"
     done
   else
-    warn "Gruvbox-Plus-Dark isn't installed (gruvbox-plus-icon-theme): skipping Gruvbox-Plus-CRT and Gruvbox-Plus-Nord"
+    warn "Gruvbox-Plus-Dark isn't installed (gruvbox-plus-icon-theme): skipping Gruvbox-Plus-CRT, -Nord and -Isabel"
   fi
 
   msg "Installing wallpapers to ~/Pictures/wallpaper"
