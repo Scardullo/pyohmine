@@ -1,5 +1,6 @@
-# Brenda -- (Everforest) colorscheme, from gh0stzk's dotfiles
-# https://github.com/gh0stzk/dotfiles
+# gruvbox dark by morhetz, https://github.com/morhetz/gruvbox
+# This work is licensed under the terms of the MIT license.
+# For a copy, see https://opensource.org/licenses/MIT.
 # font_family JetBrainsMono Nerd Font
 font_size 13.0
 
