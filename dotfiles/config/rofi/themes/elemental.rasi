@@ -10,8 +10,8 @@ configuration {
 }
 
 * {
-    bg:     rgba(74, 42, 18, 0.92);   /* #4a2a12 */
-    bg-alt: rgba(58, 33, 14, 0.90);   /* #3a210e */
+    bg:     #4a2a12;
+    bg-alt: #3a210e;
     fg:     #ebdbb2;
 
     selected: #6b3a14;
@@ -25,12 +25,12 @@ configuration {
 }
 
 window {
-    width: 800px;
+    width: 400px;
     border: 2px;
     border-color: @border-col;
     border-radius: 12px;
     padding: 12px;
-    background-color: rgba(33, 17, 5, 0.90);   /* #211105 @ 0.9, matches hyprland active/inactive_opacity */
+    background-color: #211105;
 }
 
 inputbar {

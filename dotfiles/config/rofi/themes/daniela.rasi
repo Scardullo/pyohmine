@@ -10,8 +10,8 @@ configuration {
 }
 
 * {
-    bg:     rgba(24, 24, 37, 0.85);
-    bg-alt: rgba(69, 71, 90, 0.75);
+    bg:     #181825;
+    bg-alt: #45475a;
     fg:     #CDD6F4;
 
     selected:#89B4FA;
@@ -25,7 +25,7 @@ configuration {
 }
 
 window {
-    width: 600px;
+    width: 400px;
     border: 2px;
     border-color: @border-col;
     border-radius: 0px;

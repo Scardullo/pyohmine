@@ -2,6 +2,7 @@
 # Make a single-color copy of Gruvbox-Plus-Dark's small (16/22/24px) symbolic icons.
 # usage: recolor-gruvbox.sh <name> <bright-hex> [dark-hex]
 #   e.g. recolor-gruvbox.sh CRT 33ff33 0a2a0a   ->  icon-theme: "Gruvbox-Plus-CRT";
+#        recolor-gruvbox.sh Nord 88c0d0 2e3440  ->  icon-theme: "Gruvbox-Plus-Nord";
 # Re-run after the gruvbox-plus-icon-theme package updates.
 set -euo pipefail
 name="Gruvbox-Plus-$1"; bright="$2"; dark="${3:-0a2a0a}"

@@ -1,7 +1,8 @@
 #!/bin/bash
 
 cat <<EOF | rofi -dmenu -i -p "Hyprland Keybinds" \
--theme ~/.config/rofi/themes/catppuccin.rasi
+-theme ~/.config/rofi/themes/catppuccin.rasi \
+-theme-str 'window { width: 800px; }'
 
 SUPER + ENTER   Terminal
 SUPER + D       Rofi Launcher

@@ -23,7 +23,7 @@ configuration {
 }
 
 window {
-    width: 600px;
+    width: 400px;
     border: 2px;
     border-color: @selected;
     border-radius: 10px;

@@ -12,8 +12,8 @@ configuration {
 
 * {
     /* 🌑 slightly brighter purple base */
-    bg:            rgba(26, 24, 42, 0.88);
-    bg-alt:        rgba(38, 34, 58, 0.75);
+    bg:            #1a182a;
+    bg-alt:        #26223a;
 
     fg:            #e6e0f3;
 
@@ -29,7 +29,7 @@ configuration {
 }
 
 window {
-    width: 800px;
+    width: 400px;
     border: 2px;
     border-color: @border-col;
     border-radius: 0px;

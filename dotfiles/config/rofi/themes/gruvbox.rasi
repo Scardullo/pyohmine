@@ -17,14 +17,14 @@ configuration {
 }
 
 window {
-    width: 800px;              /* ~25% smaller than default 600 */
-    background-color: rgba(40, 40, 40, 0.85);  /* gruvbox bg with transparency */
+    width: 400px;
+    background-color: #282828;
     border-radius: 12px;
     padding: 12px;
 }
 
 inputbar {
-    background-color: rgba(60, 56, 54, 0.75);
+    background-color: #3c3836;
     border-radius: 8px;
     padding: 8px;
 }
@@ -35,7 +35,7 @@ prompt {
 
 listview {
     spacing: 6px;
-    lines: 8;
+    lines: 10;
 }
 
 element {

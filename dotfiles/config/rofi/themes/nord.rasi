@@ -4,14 +4,14 @@ configuration {
     display-run: "";
     display-window: "";
     show-icons: true;
-    icon-theme: "Adwaita";
+    icon-theme: "Gruvbox-Plus-Nord";
     font: "Agave Nerd Font Mono 11";
     drun-display-format: "{icon} {name}";
 }
 
 * {
-    bg:     rgba(46, 52, 64, 0.85);
-    bg-alt: rgba(59, 66, 82, 0.75);
+    bg:     #2e3440;
+    bg-alt: #3b4252;
     fg:     #d8dee9;
 
     selected:#88c0d0;
@@ -25,10 +25,10 @@ configuration {
 }
 
 window {
-    width: 800px;
+    width: 400px;
     border: 2px;
     border-color: @border-col;
-    border-radius: 14px;
+    border-radius: 0px;
     padding: 12px;
     background-color: @bg;
 }
@@ -37,7 +37,7 @@ inputbar {
     background-color: @bg-alt;
     border: 1.5px;
     border-color: @border-col;
-    border-radius: 10px;
+    border-radius: 0px;
     padding: 10px;
     margin: 0 0 12px 0;
 }
@@ -57,25 +57,34 @@ listview {
 
 element {
     padding: 10px;
-    border-radius: 10px;
+    border: 1.5px;
+    border-color: transparent;
+    border-radius: 0px;
+}
+
+element-text {
+    text-color: inherit;
 }
 
 element selected.normal {
-    background-color: @selected;
-    text-color: #2e3440;
+    background-color: transparent;
+    border-color: @selected;
+    text-color: @selected;
 }
 
 element selected.active {
-    background-color: @active;
-    text-color: #2e3440;
+    background-color: transparent;
+    border-color: @active;
+    text-color: @active;
 }
 
 element selected.urgent {
-    background-color: @urgent;
-    text-color: #2e3440;
+    background-color: transparent;
+    border-color: @urgent;
+    text-color: @urgent;
 }
 
 element-icon {
-    size: 28px;
+    size: 27px;
     margin: 0 12px 0 0;
 }
