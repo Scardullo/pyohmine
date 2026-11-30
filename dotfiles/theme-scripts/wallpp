@@ -9,11 +9,11 @@ fi
 
 WALLPAPER=$(realpath "$1") || exit 1
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
-mapfile -t OUTPUTS < <(hypr-outputs)
+mapfile -t MONITORS < <(hypr-outputs)
 
 # remember for autostart (restored after reboot)
 mkdir -p "$STATE_DIR"
-for mon in "${OUTPUTS[@]}"; do
+for mon in "${MONITORS[@]}"; do
     echo "$WALLPAPER" > "$STATE_DIR/$mon"
 done
 
@@ -23,7 +23,10 @@ pkill swaybg
 # small delay to ensure cleanup
 sleep 0.2
 
-# apply per monitor
-for mon in "${OUTPUTS[@]}"; do
+# apply per monitor (one swaybg each, so wallp1/wallp2 can replace just one of them)
+if [ ${#MONITORS[@]} -eq 0 ]; then
+    swaybg -i "$WALLPAPER" -m fill &   # couldn't list monitors: let swaybg cover them all
+fi
+for mon in "${MONITORS[@]}"; do
     swaybg -o "$mon" -i "$WALLPAPER" -m fill &
 done

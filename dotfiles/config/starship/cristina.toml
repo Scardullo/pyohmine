@@ -7,12 +7,12 @@ add_newline = true
 
 # Change the default prompt format
 format = """
-[](#3B4252)\
+[](#34738e)\
 $python\
 $username\
-[](bg:#434C5E fg:#3B4252)\
+[](bg:#598699 fg:#34738e)\
 $directory\
-[](fg:#434C5E bg:#ea6f91)\
+[](fg:#598699 bg:#ea6f91)\
 $git_branch\
 $git_status\
 [](fg:#ea6f91 bg:#f1ca93)\
@@ -26,11 +26,11 @@ $julia\
 $nodejs\
 $nim\
 $rust\
-[](fg:#f1ca93 bg:#9bced7)\
+[](fg:#f1ca93 bg:#c3a5e6)\
 $docker_context\
-[](fg:#9bced7 bg:#806c97)\
+[](fg:#c3a5e6 bg:#34738e)\
 $time\
-[ ](fg:#806c97)\
+[ ](fg:#34738e)\
 """
 command_timeout = 5000
 # Disable the blank line at the start of the prompt
@@ -39,12 +39,12 @@ command_timeout = 5000
 # You can also replace your username with a neat symbol like  to save some space
 [username]
 show_always = true
-style_user = "bg:#3B4252"
-style_root = "bg:#3B4252"
+style_user = "bg:#34738e"
+style_root = "bg:#34738e"
 format = '[ ]($style)'
 
 [directory]
-style = "bg:#434C5E"
+style = "bg:#598699"
 format = '[ $path ]($style)'
 truncation_length = 3
 truncation_symbol = "…/"
@@ -120,7 +120,7 @@ style = "bg:#86BBD8"
 format = '[ $symbol ($version) ]($style)'
 
 [python]
-style = "bg:#3B4252"
+style = "bg:#34738e"
 format = '[(\$virtualenv )]($style)'
 
 [rust]
@@ -131,6 +131,6 @@ format = '[ $symbol ($version) ]($style)'
 [time]
 disabled = false
 time_format = "%I:%M"
-style = "fg:#ffffff bg:#806c97"
+style = "fg:#ffffff bg:#34738e"
 format = '[ $time ]($style)'
 

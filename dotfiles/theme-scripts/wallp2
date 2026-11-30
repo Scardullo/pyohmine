@@ -1,6 +1,7 @@
 #!/bin/bash
 # Usage: wallp2 /path/to/image
-# Sets wallpaper for the second monitor only (line 2 of hypr-outputs) and remembers it for the next login
+# Sets wallpaper for the second monitor only (see hypr-outputs) and remembers it for the next
+# login. Does nothing on a single-monitor setup, so it can't cover wallp1's wallpaper.
 
 if [ -z "$1" ]; then
     echo "Usage: $0 /path/to/wallpaper"
@@ -9,8 +10,8 @@ fi
 
 WALLPAPER=$(realpath "$1") || exit 1
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
-MON=$(hypr-outputs | sed -n 2p)
-[ -n "$MON" ] || { echo "No second monitor found"; exit 1; }
+MON=$(hypr-outputs second) || { echo "$0: can't list monitors (is Hyprland running?)" >&2; exit 1; }
+[ -n "$MON" ] || exit 0
 
 # remember for autostart (restored after reboot)
 mkdir -p "$STATE_DIR"

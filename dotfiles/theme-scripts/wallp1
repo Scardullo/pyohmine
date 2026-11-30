@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage: wallp1 /path/to/image
-# Sets wallpaper for the main monitor only (line 1 of hypr-outputs) and remembers it for the next login
+# Sets wallpaper for the main monitor only (see hypr-outputs) and remembers it for the next login
 
 if [ -z "$1" ]; then
     echo "Usage: $0 /path/to/wallpaper"
@@ -9,8 +9,7 @@ fi
 
 WALLPAPER=$(realpath "$1") || exit 1
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
-MON=$(hypr-outputs | sed -n 1p)
-[ -n "$MON" ] || { echo "No main monitor found"; exit 1; }
+MON=$(hypr-outputs main) || { echo "$0: can't list monitors (is Hyprland running?)" >&2; exit 1; }
 
 # remember for autostart (restored after reboot)
 mkdir -p "$STATE_DIR"
