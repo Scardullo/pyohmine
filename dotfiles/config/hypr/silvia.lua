@@ -83,7 +83,7 @@ hl.config({
         gaps_in  = 10,
         gaps_out = 20,
 
-        border_size = 1,
+        border_size = 0,
 
         col = {
             -- Gruvbox accent (gh0stzk Silvia rice)
@@ -98,7 +98,7 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
+        rounding       = 0,
         rounding_power = 2,
 
         active_opacity   = 0.95,
