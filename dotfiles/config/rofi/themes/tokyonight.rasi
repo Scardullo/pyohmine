@@ -5,24 +5,21 @@ configuration {
     display-window: "";
     show-icons: true;
     icon-theme: "candy-icons";
-    font: "Agave Nerd Font Mono 11";
+    font: "JetBrainsMono Nerd Font 11";
     drun-display-format: "{icon} {name}";
     sidebar-mode: false;
 }
 
 * {
-    /* 🧱 base */
-    bg:            #171717;
-    bg-alt:        #232328;
+    bg:            #1e1e2e;
+    bg-alt:        #313244;
+    fg:            #cdd6f4;
 
-    fg:            #ffffff;
+    selected:      #7a84e0;
+    active:        #a6e3a1;
+    urgent:        #f38ba8;
 
-    /* 🔵 darker blue accent */
-    selected:      #4a6fb8;
-    active:        #5f90ea;
-    urgent:        #e7034a;
-
-    border-col:    #4a6fb8;
+    border-col:    #7a84e0;
 
     background-color: transparent;
     text-color: @fg;
@@ -39,7 +36,6 @@ window {
 
 mainbox {
     children: [ inputbar, listview ];
-    spacing: 8px;
 }
 
 inputbar {
@@ -48,7 +44,7 @@ inputbar {
     border-color: @border-col;
     border-radius: 0px;
     padding: 10px;
-    margin: 0px 0px 10px 0px;
+    margin: 0px 0px 12px 0px;
 }
 
 prompt {
@@ -61,19 +57,14 @@ entry {
 
 listview {
     lines: 8;
+    columns: 1;
     spacing: 6px;
     scrollbar: false;
 }
 
 element {
     padding: 10px;
-    border: 1.5px;
-    border-color: transparent;
     border-radius: 0px;
-}
-
-element-text {
-    text-color: inherit;
 }
 
 element normal.normal {
@@ -81,25 +72,22 @@ element normal.normal {
 }
 
 element selected.normal {
-    background-color: transparent;
-    border-color: @selected;
-    text-color: @selected;
+    background-color: @selected;
+    text-color: #1e1e2e;
 }
 
 element selected.active {
-    background-color: transparent;
-    border-color: @active;
-    text-color: @active;
+    background-color: @active;
+    text-color: #1e1e2e;
 }
 
 element selected.urgent {
-    background-color: transparent;
-    border-color: @urgent;
-    text-color: @urgent;
+    background-color: @urgent;
+    text-color: #1e1e2e;
 }
 
 element-icon {
-    size: 48px;
+    size: 30px;
     margin: 0px 12px 0px 0px;
 }
 

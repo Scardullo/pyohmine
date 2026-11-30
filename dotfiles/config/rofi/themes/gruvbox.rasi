@@ -35,7 +35,7 @@ prompt {
 
 listview {
     spacing: 6px;
-    lines: 10;
+    lines: 8;
 }
 
 element {
