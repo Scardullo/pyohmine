@@ -32,6 +32,7 @@ ShellRoot {
         JsonAdapter {
             id: cfg
             property string style: "bars"
+            property string shape: "rounded"
             property real height: 0.3
             property real width: 1.0
             property real x: 0
@@ -167,6 +168,7 @@ ShellRoot {
                 spin: motion.spinDeg
                 ramp: root.ramp
                 style: cfg.style
+                shape: cfg.shape
                 thickness: cfg.thickness
                 glow: cfg.glow
                 peakCaps: cfg.peaks && ["bars", "segments", "frame"].indexOf(cfg.style) >= 0

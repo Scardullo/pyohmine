@@ -10,7 +10,7 @@
     "bars": 64,
     "thickness": 0.58,
     "glow": 0.6,
-    "gain": 0.75,
+    "gain": 0.5,
     "smoothing": 0.5,
     "mirror": false,
     "peaks": false,
@@ -21,5 +21,6 @@
     "color": "",
     "overlay": false,
     "fps": 60,
-    "monitors": []
+    "monitors": [],
+    "shape": "square"
 }

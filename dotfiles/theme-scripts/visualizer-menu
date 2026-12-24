@@ -39,7 +39,7 @@ BOOL = {"mirror": "Bass in the middle", "peaks": "Falling peak caps",
 COLORS = {"Follow theme": "", "Pink": "#ff79c6", "Red": "#ff5555", "Orange": "#ffb86c",
           "Yellow": "#f1fa8c", "Green": "#50fa7b", "Cyan": "#8be9fd", "Blue": "#89b4fa",
           "Purple": "#bd93f9", "White": "#ffffff"}
-MAIN = ["power", "preset", "style", "color", "tiltX", "tiltY", "angle", "height", "width", "x", "y",
+MAIN = ["power", "preset", "style", "shape", "color", "tiltX", "tiltY", "angle", "height", "width", "x", "y",
         "bars", "thickness", "glow", "gain", "smoothing", "reflection", "opacity", "spin",
         "mirror", "peaks", "idleWave", "overlay", "fps"]
 
@@ -81,6 +81,8 @@ def show_main(cfg, at=None):
             label, val = NUM[k][0], f"{cfg.get(k, 0):g}"
         elif k in BOOL:
             label, val = BOOL[k], "on" if cfg.get(k) else "off"
+        elif k == "shape":
+            label, val = "Bar corners", cfg.get("shape", "rounded")
         elif k == "color":
             c = cfg.get("color", "")
             label, val = "Color", next((n for n, v in COLORS.items() if v == c), c)
@@ -124,6 +126,10 @@ def mode():
     act, _, val = info.partition(":")
     if act == "open" and val == "power":
         visualizer("toggle")
+        return show_main(cfg, val)
+    if act == "open" and val == "shape":
+        cfg[val] = "rounded" if cfg.get(val) == "square" else "square"
+        save(cfg)
         return show_main(cfg, val)
     if act == "open" and val in BOOL:
         cfg[val] = not cfg.get(val)
