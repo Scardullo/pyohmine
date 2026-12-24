@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Dock settings (SUPER + I). A rofi script mode, so the menu stays open while changes apply live."""
+import glob, json, os, subprocess, sys
+
+HOME = os.path.expanduser("~")
+CFG = HOME + "/.config/quickshell/dock/config.json"
+DOCK = HOME + "/.local/bin/dock"
+ICON_DIRS = [HOME + "/.local/share/icons", HOME + "/.icons", "/usr/share/icons"]
+APP_DIRS = [HOME + "/.local/share/applications", "/usr/local/share/applications", "/usr/share/applications"]
+# key: (label, values offered, low, high)
+NUM = {
+    "iconSize": ("Icon size", [24, 32, 40, 48, 56, 64, 80], 16, 128),
+    "zoom": ("Zoom on hover", [1.0, 1.1, 1.25, 1.4, 1.6], 1, 2),
+    "spacing": ("Space between icons", [2, 6, 10, 14, 20], 0, 60),
+    "margin": ("Gap from screen edge", [0, 4, 8, 14, 20], 0, 200),
+    "opacity": ("Background opacity", [0, 0.3, 0.5, 0.7, 0.85, 1.0], 0, 1),
+}
+BOOL = {"autoHide": "Auto-hide", "showRunning": "Show open apps that aren't pinned", "labels": "Name label on hover"}
+LABEL = {"power": "Dock", "iconTheme": "Icon theme", "pinned": "Pinned apps", "order": "Reorder pinned apps",
+         "position": "Position", "monitors": "Monitors"}
+MAIN = ["power", "iconTheme", "pinned", "order", "position", "monitors", "iconSize", "zoom", "spacing",
+        "margin", "opacity", "autoHide", "showRunning", "labels"]
+
+
+def save(cfg):
+    # Rename into place so the dock never reads a half-written file.
+    with open(CFG + ".tmp", "w") as f:
+        json.dump(cfg, f, indent=4)
+        f.write("\n")
+    os.replace(CFG + ".tmp", CFG)
+
+
+def dock(*args):
+    return subprocess.run([DOCK, *args], stdin=subprocess.DEVNULL, capture_output=True, text=True).stdout.strip()
+
+
+def ini(path):
+    """Keys of the first section only (all the menu needs); far quicker than configparser on icon themes."""
+    out, sections = {}, 0
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if line.startswith("["):
+                sections += 1
+                if sections > 1:
+                    break
+            elif "=" in line and line[0] != "#":
+                k, _, v = line.partition("=")
+                out.setdefault(k.strip(), v.strip())
+    return out
+
+
+def icon_themes():
+    """[(directory name, display name, sample icon path)] for every installed icon theme."""
+    found = {}
+    for base in ICON_DIRS:
+        for index in glob.glob(base + "/*/index.theme"):
+            path = os.path.dirname(index)
+            name = os.path.basename(path)
+            if name in found or name in ("hicolor", "locolor", "default", "AdwaitaLegacy"):
+                continue
+            c = ini(index)
+            if not c.get("Directories"):   # cursor themes have none
+                continue
+            sample = ""
+            subdirs = c["Directories"].split(",")
+            for icon in ("firefox", "system-file-manager", "folder"):
+                hits = [p for d in subdirs for e in (".svg", ".png")
+                        if os.path.exists(p := f"{path}/{d.strip()}/{icon}{e}")]
+                if hits:
+                    sample = max(hits, key=os.path.getsize)
+                    break
+            found[name] = (name, c.get("Name", name), sample)
+    return sorted(found.values(), key=lambda t: t[1].lower())
+
+
+def apps():
+    """{desktop id: (name, icon)} for every app that shows up in a launcher."""
+    out, seen = {}, set()
+    for base in APP_DIRS:
+        for path in glob.glob(base + "/**/*.desktop", recursive=True):
+            app = os.path.relpath(path, base)[:-8].replace("/", "-")
+            if app in seen:
+                continue
+            seen.add(app)
+            c = ini(path)
+            get = lambda k: c.get(k, "")
+            if get("Type") == "Application" and get("NoDisplay").lower() != "true" and get("Hidden").lower() != "true":
+                out[app] = (get("Name") or app, get("Icon"))
+    return out
+
+
+def monitors():
+    try:
+        return [m["name"] for m in json.loads(subprocess.check_output(["hyprctl", "monitors", "-j"], text=True))]
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return []
+
+
+def opt(key, value):
+    print(f"\0{key}\x1f{value}")
+
+
+def row(text, info, on=False, icon=""):
+    print(f"{'●' if on else ' '} {text}\0info\x1f{info}" + (f"\x1ficon\x1f{icon}" if icon else ""))
+
+
+def show_main(cfg, at=None):
+    opt("prompt", "Dock")
+    opt("message", "Enter to change, Esc to close")
+    opt("no-custom", "true")
+    opt("data", "main")
+    if at in MAIN:
+        opt("new-selection", MAIN.index(at))
+    for k in MAIN:
+        if k in NUM:
+            label, val = NUM[k][0], f"{cfg.get(k, 0):g}"
+        elif k in BOOL:
+            label, val = BOOL[k], "on" if cfg.get(k) else "off"
+        else:
+            label = LABEL[k]
+            val = {"power": lambda: dock("status"), "pinned": lambda: str(len(cfg["pinned"])), "order": lambda: "›",
+                   "monitors": lambda: ", ".join(cfg["monitors"]) or "all"}.get(k, lambda: cfg[k])()
+        print(f"{label:<36}{val}\0info\x1fopen:{k}")
+
+
+def show_sub(cfg, k, at=None):
+    opt("data", k)
+    opt("no-custom", "false" if k in NUM else "true")
+    label, msg = LABEL.get(k, ""), "Changes apply right away"
+    if k in NUM:
+        label, vals, lo, hi = NUM[k]
+        cur = cfg.get(k, 0)
+        items = [(f"{v:g}", v, v == cur, "") for v in sorted(set(vals) | {cur})]
+        msg = f"Pick one, or type any number from {lo:g} to {hi:g}"
+    elif k == "iconTheme":
+        msg = "Only the dock changes. Type to search"
+        items = [(n, d, d == cfg[k], s) for d, n, s in icon_themes()]
+    elif k == "pinned":
+        msg = "Enter pins or unpins. Type to search"
+        pins, known = cfg[k], apps()
+        rest = sorted((a for a in known if a not in pins), key=lambda a: known[a][0].lower())
+        items = [(known.get(a, (a, ""))[0], a, a in pins, known.get(a, ("", ""))[1]) for a in pins + rest]
+    elif k == "order":
+        msg = "Enter moves an app one place toward the start"
+        known = apps()
+        items = [(known.get(a, (a, ""))[0], a, False, known.get(a, ("", ""))[1]) for a in cfg["pinned"]]
+    elif k == "position":
+        items = [(p, p, p == cfg[k], "") for p in ("bottom", "left", "right")]
+    else:
+        items = [("all", "", not cfg[k], "")] + [(m, m, m in cfg[k], "") for m in monitors()]
+    opt("prompt", label)
+    opt("message", msg)
+    want = [i + 1 for i, it in enumerate(items) if (it[1] == at if at is not None else it[2])]
+    opt("new-selection", want[0] if want else 0)
+    row("‹ Back", "back:" + k)
+    for text, v, on, icon in items:
+        row(text, f"set:{v}", on, icon)
+
+
+def mode():
+    with open(CFG) as f:
+        cfg = json.load(f)
+    ret, info, page = (os.environ.get(v, "") for v in ("ROFI_RETV", "ROFI_INFO", "ROFI_DATA"))
+    if ret == "2":      # typed text
+        info = "set:" + sys.argv[1].strip()
+    act, _, val = info.partition(":")
+    if act == "open" and val == "power":
+        dock("toggle")
+        return show_main(cfg, val)
+    if act == "open" and val in BOOL:
+        cfg[val] = not cfg.get(val)
+        save(cfg)
+        dock("peek")
+        return show_main(cfg, val)
+    if act == "open":
+        return show_sub(cfg, val)
+    if act == "set" and page != "main":
+        at = None
+        if page in NUM:
+            _, _, lo, hi = NUM[page]
+            try:
+                n = max(lo, min(hi, float(val)))
+                if n == n:
+                    cfg[page] = int(n) if n == int(n) or page in ("iconSize", "spacing", "margin") else n
+            except ValueError:
+                pass
+        elif page == "pinned":
+            cfg[page] = [a for a in cfg[page] if a != val] if val in cfg[page] else cfg[page] + [val]
+            at = val
+        elif page == "order" and val in cfg["pinned"]:
+            p, i = cfg["pinned"], cfg["pinned"].index(val)
+            if i:
+                p[i - 1], p[i] = p[i], p[i - 1]
+            at = val
+        elif page == "monitors":
+            cfg[page] = [val] if val else []
+        elif page in ("iconTheme", "position"):
+            cfg[page] = val
+        save(cfg)
+        # Qt picks its icon theme at startup, so that one setting needs a restart.
+        if page == "iconTheme" and dock("status") == "on":
+            dock("restart")
+        dock("peek")
+        return show_sub(cfg, page, at)
+    show_main(cfg, val if act == "back" else None)
+
+
+def launch():
+    bg, fg, accent, radius = "#14141c", "#e8e8f0", "#8aadf4", "12"
+    try:
+        bg, fg, accent, radius = subprocess.check_output([HOME + "/.local/bin/volume-osd-colors"], text=True).split()
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        pass
+    with open(CFG) as f:
+        icons = json.load(f)["iconTheme"]
+    theme = f"""
+* {{ background-color: transparent; text-color: {fg}; font: "JetBrainsMono Nerd Font 12"; }}
+window {{ location: north; anchor: north; y-offset: 40px; width: 560px; background-color: {bg}f2;
+         border: 2px; border-color: {accent}; border-radius: {radius}px; }}
+mainbox {{ padding: 14px; spacing: 10px; children: [ inputbar, message, listview ]; }}
+inputbar {{ spacing: 10px; children: [ prompt, entry ]; }}
+prompt {{ text-color: {accent}; }}
+entry {{ placeholder: "search"; placeholder-color: {fg}66; }}
+textbox {{ text-color: {fg}99; }}
+listview {{ lines: 14; scrollbar: false; }}
+element {{ padding: 6px 10px; spacing: 10px; border-radius: {int(radius) // 2}px; }}
+element selected {{ background-color: {accent}33; }}
+element-icon {{ size: 22px; }}
+element-text {{ text-color: inherit; vertical-align: 0.5; }}
+element-text selected {{ text-color: {accent}; }}
+"""
+    path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "dock-menu.rasi")
+    with open(path, "w") as f:
+        f.write(theme)
+    me = os.path.realpath(__file__)
+    os.execv(HOME + "/.local/bin/rofi-slide", ["rofi-slide", "top", "-show", "dock", "-modi", "dock:" + me,
+             "-i", "-show-icons", "-icon-theme", icons, "-theme", path])
+
+
+mode() if "ROFI_RETV" in os.environ else launch()

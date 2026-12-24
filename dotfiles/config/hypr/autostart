@@ -40,3 +40,8 @@ rm -f ~/.cache/hypridle-disabled
 # Desktop audio visualizer (~/.config/quickshell/visualizer; undo: ~/.local/share/visualizer-backup/undo.sh)
 ~/.local/bin/visualizer start &
 # <<< visualizer <<<
+
+# >>> dock >>>
+# Dock (~/.config/quickshell/dock; settings: SUPER+I; undo: ~/.local/share/dock-backup/undo.sh)
+~/.local/bin/dock start &
+# <<< dock <<<

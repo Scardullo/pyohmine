@@ -1,0 +1,22 @@
+{
+    "iconTheme": "candy-icons",
+    "iconSize": 40,
+    "position": "bottom",
+    "autoHide": false,
+    "zoom": 1.25,
+    "spacing": 10,
+    "margin": 8,
+    "opacity": 0.85,
+    "showRunning": true,
+    "labels": true,
+    "monitors": [],
+    "pinned": [
+        "firefox",
+        "kitty",
+        "thunar",
+        "com.microsoft.VSCode",
+        "Alacritty",
+        "org.neovim.nvim",
+        "org.wireshark.Wireshark"
+    ]
+}

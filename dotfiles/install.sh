@@ -20,7 +20,7 @@ BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 # Not explicitly installed on the source PC (pulled in as deps), but called directly by the
 # configs/scripts: playerctl (waybar/hypr media keys), wpctl (volume keys), brightnessctl
 # (brightness keys), curl (weather), python (pokefetch, rofi-name-popup, claude-usage,
-# visualizer-menu), rsync
+# visualizer-menu, dock-menu), rsync
 # (this script), gtk-layer-shell (built into rofi-name-label, volume-osd, claude-osd and clock-osd below),
 # libpulse, json-glib and at-spi2-core (volume-osd / claude-osd: volume events, Hyprland socket
 # replies, waybar's module position).
@@ -158,13 +158,19 @@ install_dotfiles() {
     "$stage/theme-scripts/" "$HOME/.local/bin/"
   sudo install -Dm755 -t /usr/local/bin "${sys[@]}"
 
-  # Desktop audio visualizer (ported from Ryoku), started by hypr/autostart. Nothing to build:
-  # config/quickshell/visualizer and theme-scripts/visualizer{,-menu} were placed above.
-  # It needs quickshell and cava (both in pacman_Qe) and python for the SUPER+A settings menu.
+  # Desktop audio visualizer (ported from Ryoku) and dock, both started by hypr/autostart. Nothing
+  # to build: config/quickshell/{visualizer,dock} and theme-scripts/{visualizer,dock}{,-menu} were
+  # placed above. They need quickshell (pacman_Qe) and python for the SUPER+A / SUPER+I settings
+  # menus; the visualizer also needs cava (pacman_Qe).
   local dep
   for dep in qs cava python3; do
-    command -v "$dep" >/dev/null || warn "$dep is missing: the desktop visualizer won't work without it"
+    command -v "$dep" >/dev/null || warn "$dep is missing: the desktop visualizer and dock need it"
   done
+  # The dock's icon theme is set in its config.json (candy-icons-git, in pacman_Qm, by default).
+  local icons
+  icons="$(sed -nE 's/.*"iconTheme": *"([^"]*)".*/\1/p' "$HOME/.config/quickshell/dock/config.json")"
+  [[ -d /usr/share/icons/$icons || -d $HOME/.local/share/icons/$icons || -d $HOME/.icons/$icons ]] \
+    || warn "icon theme $icons isn't installed: pick another for the dock with SUPER+I"
 
   # Older setups put the per-theme scripts in /usr/local/bin too. Those stale copies shadow
   # the current ones in ~/.local/bin wherever /usr/local/bin comes first in PATH, so remove them.
@@ -390,5 +396,5 @@ fi
 
 msg "Done. Reboot, log in through sddm, and pick a theme with ALT+SPACE."
 echo "     SUPER+ALT+SPACE switches wallpaper, SUPER+/ lists all keybinds."
-echo "     SUPER+A opens the desktop visualizer's settings."
+echo "     SUPER+A opens the desktop visualizer's settings, SUPER+I the dock's."
 echo "     The Claude usage module on waybar needs a Claude login: run claude once and sign in."

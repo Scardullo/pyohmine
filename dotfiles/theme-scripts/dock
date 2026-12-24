@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Dock control (~/.config/quickshell/dock)
+CFG="$HOME/.config/quickshell/dock/config.json"
+running() { qs list -c dock 2>/dev/null | grep -q '^Instance'; }
+start() {
+  running && return
+  QS_ICON_THEME=$(sed -nE 's/.*"iconTheme": *"([^"]*)".*/\1/p' "$CFG") qs -c dock -d >/dev/null 2>&1
+}
+stop() {
+  running || return 0
+  qs kill -c dock >/dev/null 2>&1
+  for _ in {1..20}; do running || return 0; sleep 0.1; done
+}
+case "$1" in
+  start) start ;;
+  stop) stop ;;
+  restart) stop; start ;;
+  toggle) if running; then stop; else start; fi ;;
+  peek) qs ipc -c dock call dock peek ;;
+  status) running && echo on || echo off ;;
+  *) echo "usage: dock start|stop|restart|toggle|peek|status   (settings: SUPER + I)" ;;
+esac
