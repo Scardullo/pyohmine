@@ -19,7 +19,8 @@ BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 
 # Not explicitly installed on the source PC (pulled in as deps), but called directly by the
 # configs/scripts: playerctl (waybar/hypr media keys), wpctl (volume keys), brightnessctl
-# (brightness keys), curl (weather), python (pokefetch, rofi-name-popup, claude-usage), rsync
+# (brightness keys), curl (weather), python (pokefetch, rofi-name-popup, claude-usage,
+# visualizer-menu), rsync
 # (this script), gtk-layer-shell (built into rofi-name-label, volume-osd, claude-osd and clock-osd below),
 # libpulse, json-glib and at-spi2-core (volume-osd / claude-osd: volume events, Hyprland socket
 # replies, waybar's module position).
@@ -143,7 +144,7 @@ install_dotfiles() {
 
   # config/starship only goes to ~/Documents/starship (placed below); the active theme is
   # ~/.config/starship.toml, which the theme scripts write.
-  msg "Installing ~/.config (hypr, waybar, kitty, rofi, nvim, cava, fastfetch, gtk, qt6ct, btop)"
+  msg "Installing ~/.config (hypr, waybar, kitty, rofi, nvim, cava, quickshell, fastfetch, gtk, qt6ct, btop)"
   place "$stage/config/" "$HOME/.config/" config --exclude=/starship/
 
   msg "Installing theme scripts"
@@ -156,6 +157,14 @@ install_dotfiles() {
   rsync -a -c -b --backup-dir="$BACKUP/local-bin" "${user_excludes[@]}" \
     "$stage/theme-scripts/" "$HOME/.local/bin/"
   sudo install -Dm755 -t /usr/local/bin "${sys[@]}"
+
+  # Desktop audio visualizer (ported from Ryoku), started by hypr/autostart. Nothing to build:
+  # config/quickshell/visualizer and theme-scripts/visualizer{,-menu} were placed above.
+  # It needs quickshell and cava (both in pacman_Qe) and python for the SUPER+A settings menu.
+  local dep
+  for dep in qs cava python3; do
+    command -v "$dep" >/dev/null || warn "$dep is missing: the desktop visualizer won't work without it"
+  done
 
   # Older setups put the per-theme scripts in /usr/local/bin too. Those stale copies shadow
   # the current ones in ~/.local/bin wherever /usr/local/bin comes first in PATH, so remove them.
@@ -381,4 +390,5 @@ fi
 
 msg "Done. Reboot, log in through sddm, and pick a theme with ALT+SPACE."
 echo "     SUPER+ALT+SPACE switches wallpaper, SUPER+/ lists all keybinds."
+echo "     SUPER+A opens the desktop visualizer's settings."
 echo "     The Claude usage module on waybar needs a Claude login: run claude once and sign in."

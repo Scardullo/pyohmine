@@ -10,6 +10,7 @@ SUPER + O       Theme Switcher
 SUPER + SPACE   Wallpaper Switcher
 SUPER + U       Claude Usage
 SUPER + T       Date & Time
+SUPER + A       Visualizer Settings
 SUPER + E       Thunar
 SUPER + B       Firefox
 SUPER + C       VS Code

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Desktop visualizer control (~/.config/quickshell/visualizer)
+CFG="$HOME/.config/quickshell/visualizer/config.json"
+STYLES="bars split dots segments wave ribbon curtain helix sparks frame radial orb spiral petals"
+running() { qs list -c visualizer 2>/dev/null | grep -q '^Instance'; }
+start() { running || qs -c visualizer -d >/dev/null 2>&1; }
+stop() { running && qs kill -c visualizer >/dev/null 2>&1; }
+case "$1" in
+  start) start ;;
+  stop) stop ;;
+  toggle) if running; then stop; else start; fi ;;
+  style)
+    case " $STYLES " in
+      *" ${2:-none} "*) sed -i -E "s/(\"style\": *)\"[^\"]*\"/\1\"$2\"/" "$CFG" ;;
+      *) echo "styles: $STYLES"; exit 1 ;;
+    esac ;;
+  *) echo "usage: visualizer start|stop|toggle|style <name>"; echo "styles: $STYLES" ;;
+esac

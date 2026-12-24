@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Visualizer settings (SUPER + A). A rofi script mode, so the menu stays open while changes apply live."""
+import json, os, re, subprocess, sys
+
+HOME = os.path.expanduser("~")
+CFG = HOME + "/.config/quickshell/visualizer/config.json"
+STYLES = "bars split dots segments wave ribbon curtain helix sparks frame radial orb spiral petals".split()
+FLAT = dict(tiltX=0, tiltY=0, angle=0, x=0, y=0, width=1.0)
+PRESETS = {
+    "Flat (reset)": FLAT,
+    "Lean back into the screen": {**FLAT, "tiltX": 50},
+    "Tip out toward you": {**FLAT, "tiltX": -50},
+    "Fade off to the right": {**FLAT, "tiltY": 45},
+    "Fade off to the left": {**FLAT, "tiltY": -45},
+    "Lean back + off to the right": {**FLAT, "tiltX": 40, "tiltY": 35},
+    "Lean back + off to the left": {**FLAT, "tiltX": 40, "tiltY": -35},
+}
+# key: (label, values offered, low, high)
+NUM = {
+    "tiltX": ("Tilt back (+) / out (-)", [-60, -45, -30, -15, 0, 15, 30, 45, 60], -70, 70),
+    "tiltY": ("Tilt right (+) / left (-)", [-60, -45, -30, -15, 0, 15, 30, 45, 60], -70, 70),
+    "angle": ("Rotate", [-90, -45, -30, -15, -5, 0, 5, 15, 30, 45, 90], -180, 180),
+    "height": ("Height / size", [0.15, 0.2, 0.3, 0.4, 0.5, 0.7], 0.05, 1),
+    "width": ("Width", [0.3, 0.4, 0.5, 0.6, 0.8, 1.0], 0.1, 1),
+    "x": ("Move left / right", [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3], -1, 1),
+    "y": ("Move up", [0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5], -1, 1),
+    "bars": ("Number of bars", [16, 24, 32, 48, 64, 96, 128], 16, 128),
+    "thickness": ("Bar thickness", [0.2, 0.4, 0.58, 0.75, 0.9], 0.05, 1),
+    "glow": ("Glow", [0, 0.3, 0.6, 0.8, 1.0], 0, 1),
+    "gain": ("Sound reaction", [0.5, 0.75, 1.0, 1.25, 1.5, 2.0], 0.1, 5),
+    "smoothing": ("Smoothing", [0, 0.25, 0.5, 0.75, 1.0], 0, 1),
+    "reflection": ("Reflection", [0, 0.1, 0.2, 0.3, 0.5], 0, 0.8),
+    "opacity": ("Opacity", [0.3, 0.5, 0.7, 0.85, 1.0], 0.05, 1),
+    "spin": ("Spin (round styles)", [-40, -20, 0, 10, 20, 40], -360, 360),
+    "fps": ("Frame rate", [24, 30, 45, 60], 10, 60),
+}
+BOOL = {"mirror": "Bass in the middle", "peaks": "Falling peak caps",
+        "idleWave": "Resting line in silence", "overlay": "Draw over windows"}
+COLORS = {"Follow theme": "", "Pink": "#ff79c6", "Red": "#ff5555", "Orange": "#ffb86c",
+          "Yellow": "#f1fa8c", "Green": "#50fa7b", "Cyan": "#8be9fd", "Blue": "#89b4fa",
+          "Purple": "#bd93f9", "White": "#ffffff"}
+MAIN = ["preset", "style", "color", "tiltX", "tiltY", "angle", "height", "width", "x", "y",
+        "bars", "thickness", "glow", "gain", "smoothing", "reflection", "opacity", "spin",
+        "mirror", "peaks", "idleWave", "overlay", "fps"]
+
+
+def save(cfg):
+    # Rename into place so the visualizer never reads a half-written file.
+    with open(CFG + ".tmp", "w") as f:
+        json.dump(cfg, f, indent=4)
+        f.write("\n")
+    os.replace(CFG + ".tmp", CFG)
+
+
+def opt(key, value):
+    print(f"\0{key}\x1f{value}")
+
+
+def row(text, info, on=False):
+    print(f"{'●' if on else ' '} {text}\0info\x1f{info}")
+
+
+def show_main(cfg, at=None):
+    opt("prompt", "Visualizer")
+    opt("message", "Enter to change, Esc to close")
+    opt("no-custom", "true")
+    opt("data", "main")
+    if at in MAIN:
+        opt("new-selection", MAIN.index(at))
+    for k in MAIN:
+        if k == "preset":
+            label, val = "3D presets", "›"
+        elif k in NUM:
+            label, val = NUM[k][0], f"{cfg.get(k, 0):g}"
+        elif k in BOOL:
+            label, val = BOOL[k], "on" if cfg.get(k) else "off"
+        elif k == "color":
+            c = cfg.get("color", "")
+            label, val = "Color", next((n for n, v in COLORS.items() if v == c), c)
+        else:
+            label, val = "Style", cfg.get("style", "bars")
+        print(f"{label:<26}{val}\0info\x1fopen:{k}")
+
+
+def show_sub(cfg, k):
+    opt("data", k)
+    typed = k in NUM or k == "color"
+    opt("no-custom", "false" if typed else "true")
+    if k in NUM:
+        label, vals, lo, hi = NUM[k]
+        cur = cfg.get(k, 0)
+        items = [(f"{v:g}", v, v == cur) for v in sorted(set(vals) | {cur})]
+        msg = f"Pick one, or type any number from {lo:g} to {hi:g}"
+    elif k == "color":
+        label, msg = "Color", "Pick one, or type a color like #ff79c6"
+        items = [(n, v, v == cfg.get("color", "")) for n, v in COLORS.items()]
+    elif k == "style":
+        label, msg = "Style", "Changes apply right away"
+        items = [(s, s, s == cfg.get("style")) for s in STYLES]
+    else:
+        label, msg = "3D presets", "Fine-tune afterwards with the tilt settings"
+        items = [(n, n, all(cfg.get(a) == b for a, b in p.items())) for n, p in PRESETS.items()]
+    opt("prompt", label)
+    opt("message", msg)
+    opt("new-selection", next((i + 1 for i, it in enumerate(items) if it[2]), 0))
+    row("‹ Back", "back:" + k)
+    for text, v, on in items:
+        row(text, f"set:{v}", on)
+
+
+def mode():
+    with open(CFG) as f:
+        cfg = json.load(f)
+    ret, info, page = (os.environ.get(v, "") for v in ("ROFI_RETV", "ROFI_INFO", "ROFI_DATA"))
+    if ret == "2":      # typed text
+        info = "set:" + sys.argv[1].strip()
+    act, _, val = info.partition(":")
+    if act == "open" and val in BOOL:
+        cfg[val] = not cfg.get(val)
+        save(cfg)
+        return show_main(cfg, val)
+    if act == "open":
+        return show_sub(cfg, val)
+    if act == "set" and page != "main":
+        if page in NUM:
+            _, _, lo, hi = NUM[page]
+            try:
+                n = max(lo, min(hi, float(val)))
+                if n == n:
+                    cfg[page] = int(n) if n == int(n) or page in ("bars", "fps") else n
+            except ValueError:
+                pass
+        elif page == "color":
+            if val == "" or re.fullmatch(r"#[0-9a-fA-F]{6}", val):
+                cfg["color"] = val
+        elif page == "style" and val in STYLES:
+            cfg["style"] = val
+        elif page == "preset" and val in PRESETS:
+            cfg.update(PRESETS[val])
+        save(cfg)
+        return show_sub(cfg, page)
+    show_main(cfg, val if act == "back" else None)
+
+
+def launch():
+    bg, fg, accent, radius = "#14141c", "#e8e8f0", "#8aadf4", "12"
+    try:
+        bg, fg, accent, radius = subprocess.check_output([HOME + "/.local/bin/volume-osd-colors"], text=True).split()
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        pass
+    theme = f"""
+* {{ background-color: transparent; text-color: {fg}; font: "JetBrainsMono Nerd Font 12"; }}
+window {{ location: north; anchor: north; y-offset: 40px; width: 520px; background-color: {bg}f2;
+         border: 2px; border-color: {accent}; border-radius: {radius}px; }}
+mainbox {{ padding: 14px; spacing: 10px; children: [ inputbar, message, listview ]; }}
+inputbar {{ spacing: 10px; children: [ prompt, entry ]; }}
+prompt {{ text-color: {accent}; }}
+entry {{ placeholder: "search"; placeholder-color: {fg}66; }}
+textbox {{ text-color: {fg}99; }}
+listview {{ lines: 12; scrollbar: false; }}
+element {{ padding: 6px 10px; border-radius: {int(radius) // 2}px; }}
+element selected {{ background-color: {accent}33; }}
+element-text {{ text-color: inherit; }}
+element-text selected {{ text-color: {accent}; }}
+"""
+    path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "visualizer-menu.rasi")
+    with open(path, "w") as f:
+        f.write(theme)
+    subprocess.run([HOME + "/.local/bin/visualizer", "start"])
+    me = os.path.realpath(__file__)
+    os.execv(HOME + "/.local/bin/rofi-slide", ["rofi-slide", "top", "-show", "viz", "-modi", "viz:" + me,
+             "-i", "-theme", path])
+
+
+mode() if "ROFI_RETV" in os.environ else launch()
