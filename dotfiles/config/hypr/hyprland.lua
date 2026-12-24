@@ -11,20 +11,20 @@
 ---- MONITORS ----
 ------------------
 
--- Detected by install.sh from `hyprctl monitors` on archlinux, 2026-11-17.
+-- Detected by install.sh from `hyprctl monitors` on arch-linux, 2026-12-22.
 -- Re-run `install.sh --monitors-only` from inside Hyprland after changing monitors.
 
 -- Samsung Electric Company LS32AG55x (main: workspaces 1, 3-10)
 hl.monitor({
-    output   = "HDMI-A-1",
-    mode     = "2560x1440@59.95",
+    output   = "DP-1",
+    mode     = "2560x1440@164.84",
     position = "0x0",
     scale    = "1",
 })
 
 -- Dell Inc. DELL SE2422HX (workspace 2 only)
 hl.monitor({
-    output   = "HDMI-A-2",
+    output   = "HDMI-A-1",
     mode     = "1920x1080@60",
     position = "2560x0",
     scale    = "1",
@@ -86,9 +86,9 @@ hl.config({
         border_size = 2,
 
         col = {
-            -- Catppuccin navy-blue gradient (top -> bottom)
-            active_border   = "rgba(89b4faff)",
-            inactive_border = "rgba(6893d9ff)",
+            -- Nebula accent
+            active_border   = "rgba(7aa2f7ff)",
+            inactive_border = "rgba(7aa2f7ff)",
         },
 
         resize_on_border = false,
@@ -101,8 +101,8 @@ hl.config({
         rounding       = 10,
         rounding_power = 2,
 
-        active_opacity   = 0.95,
-        inactive_opacity = 0.95,
+        active_opacity   = 0.9,
+        inactive_opacity = 0.9,
 
         shadow = {
             enabled      = true,
@@ -113,7 +113,7 @@ hl.config({
 
         blur = {
             enabled  = true,
-            size     = 5,    -- medium radius
+            size     = 6,    -- medium radius
             passes   = 3,    -- moderate number of blur passes
             vibrancy = 0.05, -- slightly noticeable background enhancement
         },
@@ -272,7 +272,7 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 -- anthonys binds
 -- rofi
 -- hl.bind("SUPER + D", hl.dsp.exec_cmd("rofi -show drun -theme ~/.config/rofi/config.rasi"))
-hl.bind("SUPER + D", hl.dsp.exec_cmd("~/.local/bin/rofi-slide top -show drun -theme ~/.config/rofi/themes/catppuccin.rasi"))
+hl.bind("SUPER + D", hl.dsp.exec_cmd("~/.local/bin/rofi-slide top -show drun -theme ~/.config/rofi/themes/nebula.rasi"))
 hl.bind("ALT + SPACE",      hl.dsp.exec_cmd("~/.local/bin/star-theme-switcher"))
 hl.bind("SUPER + O",       hl.dsp.exec_cmd("~/.local/bin/theme-switcher"))
 hl.bind("SUPER + U",       hl.dsp.exec_cmd("pkill -USR1 -x claude-osd"))   -- Claude usage overlay
@@ -307,29 +307,29 @@ hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({ direction = "r" }))
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 
 -- screenshot focused monitor
-hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd("grim -o HDMI-A-1 ~/Pictures/ScreenShots/$(date +'%Y-%m-%d_%H-%M-%S').png"))
+hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd("grim -o DP-1 ~/Pictures/ScreenShots/$(date +'%Y-%m-%d_%H-%M-%S').png"))
 
 -- keybind cheatsheet
-hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("~/.config/hypr/scripts/catppuccin.sh"))
+hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("~/.config/hypr/scripts/nebula.sh"))
 
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
 --------------------------------
 
--- SECOND MONITOR (Dell Inc. DELL SE2422HX, HDMI-A-2) ONLY workspace 2
-hl.workspace_rule({ workspace = "2", monitor = "HDMI-A-2" })
+-- SECOND MONITOR (Dell Inc. DELL SE2422HX, HDMI-A-1) ONLY workspace 2
+hl.workspace_rule({ workspace = "2", monitor = "HDMI-A-1" })
 
--- MAIN MONITOR (Samsung Electric Company LS32AG55x, HDMI-A-1) main workspaces
-hl.workspace_rule({ workspace = "1",  monitor = "HDMI-A-1" })
-hl.workspace_rule({ workspace = "3",  monitor = "HDMI-A-1" })
-hl.workspace_rule({ workspace = "4",  monitor = "HDMI-A-1" })
-hl.workspace_rule({ workspace = "5",  monitor = "HDMI-A-1" })
-hl.workspace_rule({ workspace = "6",  monitor = "HDMI-A-1" })
-hl.workspace_rule({ workspace = "7",  monitor = "HDMI-A-1" })
-hl.workspace_rule({ workspace = "8",  monitor = "HDMI-A-1" })
-hl.workspace_rule({ workspace = "9",  monitor = "HDMI-A-1" })
-hl.workspace_rule({ workspace = "10", monitor = "HDMI-A-1" })
+-- MAIN MONITOR (Samsung Electric Company LS32AG55x, DP-1) main workspaces
+hl.workspace_rule({ workspace = "1",  monitor = "DP-1" })
+hl.workspace_rule({ workspace = "3",  monitor = "DP-1" })
+hl.workspace_rule({ workspace = "4",  monitor = "DP-1" })
+hl.workspace_rule({ workspace = "5",  monitor = "DP-1" })
+hl.workspace_rule({ workspace = "6",  monitor = "DP-1" })
+hl.workspace_rule({ workspace = "7",  monitor = "DP-1" })
+hl.workspace_rule({ workspace = "8",  monitor = "DP-1" })
+hl.workspace_rule({ workspace = "9",  monitor = "DP-1" })
+hl.workspace_rule({ workspace = "10", monitor = "DP-1" })
 
 -- Example window rules that are useful (unchanged from stock config)
 
