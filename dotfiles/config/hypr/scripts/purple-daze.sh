@@ -10,6 +10,7 @@ SUPER + O       Theme Switcher
 SUPER + SPACE   Wallpaper Switcher
 SUPER + U       Claude Usage
 SUPER + T       Date & Time
+SUPER + X       Power Off / Reboot
 SUPER + A       Visualizer Settings
 SUPER + I       Dock Settings
 SUPER + E       Thunar

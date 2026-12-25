@@ -285,6 +285,7 @@ hl.bind("ALT + SPACE",      hl.dsp.exec_cmd("~/.local/bin/star-theme-switcher"))
 hl.bind("SUPER + O",       hl.dsp.exec_cmd("~/.local/bin/theme-switcher"))
 hl.bind("SUPER + U",       hl.dsp.exec_cmd("pkill -USR1 -x claude-osd"))   -- Claude usage overlay
 hl.bind("SUPER + T",       hl.dsp.exec_cmd("pkill -USR1 -x clock-osd"))    -- Date/time overlay
+hl.bind("SUPER + X",       hl.dsp.exec_cmd("pkill -USR1 -x arch-osd"))     -- Arch logo / power overlay
 hl.bind("SUPER + A",       hl.dsp.exec_cmd("~/.local/bin/visualizer-menu"))      -- Visualizer settings
 hl.bind("SUPER + I",       hl.dsp.exec_cmd("~/.local/bin/dock-menu"))            -- Dock settings
 hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("~/.local/bin/wallpaper-switcher"))

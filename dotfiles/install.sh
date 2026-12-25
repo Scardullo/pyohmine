@@ -21,7 +21,7 @@ BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 # configs/scripts: playerctl (waybar/hypr media keys), wpctl (volume keys), brightnessctl
 # (brightness keys), curl (weather), python (pokefetch, rofi-name-popup, claude-usage,
 # visualizer-menu, dock-menu), rsync
-# (this script), gtk-layer-shell (built into rofi-name-label, volume-osd, claude-osd and clock-osd below),
+# (this script), gtk-layer-shell (built into rofi-name-label, volume-osd, claude-osd, clock-osd and arch-osd below),
 # libpulse, json-glib and at-spi2-core (volume-osd / claude-osd: volume events, Hyprland socket
 # replies, waybar's module position), virt-viewer and openssh (theme-scripts/vm: opens Proxmox VMs).
 EXTRA_PKGS=(playerctl wireplumber brightnessctl curl python rsync gtk-layer-shell
@@ -192,16 +192,19 @@ install_dotfiles() {
   #                    by hypr/autostart, data from ~/.local/bin/claude-usage)
   #   clock-osd        date/time overlay under waybar's clock module (hover / SUPER+T; started by
   #                    hypr/autostart)
-  msg "Building rofi-name-label, volume-osd, claude-osd and clock-osd into ~/.local/bin"
+  #   arch-osd         Arch banner with power off / reboot buttons under waybar's logo (hover / SUPER+X;
+  #                    started by hypr/autostart)
+  msg "Building rofi-name-label, volume-osd, claude-osd, clock-osd and arch-osd into ~/.local/bin"
   place "$DOTS/src/" "$HOME/.local/src/" src
   local -A build_libs=(
     [rofi-name-label]="gtk-layer-shell-0 gtk+-3.0"
     [volume-osd]="gtk-layer-shell-0 gtk+-3.0 atspi-2 json-glib-1.0 libpulse libpulse-mainloop-glib"
     [claude-osd]="gtk-layer-shell-0 gtk+-3.0 atspi-2 json-glib-1.0"
     [clock-osd]="gtk-layer-shell-0 gtk+-3.0 atspi-2 json-glib-1.0"
+    [arch-osd]="gtk-layer-shell-0 gtk+-3.0 atspi-2 json-glib-1.0"
   )
   local prog
-  for prog in rofi-name-label volume-osd claude-osd clock-osd; do
+  for prog in rofi-name-label volume-osd claude-osd clock-osd arch-osd; do
     # shellcheck disable=SC2086
     if command -v gcc >/dev/null && pkg-config --exists ${build_libs[$prog]}; then
       gcc -O2 "$HOME/.local/src/$prog/$prog.c" -o "$HOME/.local/bin/$prog" -lm \
