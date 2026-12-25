@@ -285,8 +285,8 @@ hl.bind("SUPER + D", hl.dsp.exec_cmd("~/.local/bin/rofi-slide top -show drun -th
 -- Move current window to previous/next workspace (note: your original conf uses the
 -- "workspace" dispatcher here, not "movetoworkspace" -- that's a focus change, not a
 -- window move. Translated as-is/faithfully, not "fixed".)
-hl.bind(mainMod .. " + Page_Up",   hl.dsp.focus({ workspace = "r-1" }))
-hl.bind(mainMod .. " + Page_Down", hl.dsp.focus({ workspace = "r+1" }))
+hl.bind(mainMod .. " + Page_Up",   hl.dsp.focus({ workspace = "m-1" }))
+hl.bind(mainMod .. " + Page_Down", hl.dsp.focus({ workspace = "m+1" }))
 
 -- Launch Firefox with SUPER + B
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("firefox"))

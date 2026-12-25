@@ -452,11 +452,11 @@ hl.bind("SUPER" .. " + " .. "D", hl.dsp.exec_cmd("~/.local/bin/rofi-slide top -s
 
 -- Move current window to previous workspace
 
-hl.bind(mainMod .. " + " .. "Page_Up", hl.dsp.focus({ workspace = "r-1" }))
+hl.bind(mainMod .. " + " .. "Page_Up", hl.dsp.focus({ workspace = "m-1" }))
 
 -- Move current window to next workspace
 
-hl.bind(mainMod .. " + " .. "Page_Down", hl.dsp.focus({ workspace = "r+1" }))
+hl.bind(mainMod .. " + " .. "Page_Down", hl.dsp.focus({ workspace = "m+1" }))
 
 -- Launch Firefox with SUPER + B
 
