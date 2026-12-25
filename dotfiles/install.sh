@@ -23,9 +23,9 @@ BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 # visualizer-menu, dock-menu), rsync
 # (this script), gtk-layer-shell (built into rofi-name-label, volume-osd, claude-osd and clock-osd below),
 # libpulse, json-glib and at-spi2-core (volume-osd / claude-osd: volume events, Hyprland socket
-# replies, waybar's module position).
+# replies, waybar's module position), virt-viewer and openssh (theme-scripts/vm: opens Proxmox VMs).
 EXTRA_PKGS=(playerctl wireplumber brightnessctl curl python rsync gtk-layer-shell
-            libpulse json-glib at-spi2-core)
+            libpulse json-glib at-spi2-core virt-viewer openssh)
 
 # Scripts that live in /usr/local/bin so Hyprland can find them without ~/.local/bin on PATH.
 SYSTEM_BIN=(wallpp wallp1 wallp2 hypr-outputs)
