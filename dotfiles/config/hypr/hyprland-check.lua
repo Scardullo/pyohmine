@@ -55,6 +55,14 @@ hl.monitor({
     scale    = "1",
 })
 
+-- Proxmox/QEMU virtual display (ignored on real hardware)
+hl.monitor({
+    output   = "Virtual-1",
+    mode     = "1920x1080@60",
+    position = "0x0",
+    scale    = "1",
+})
+
 --##################
 
 --## MY PROGRAMS ###
@@ -320,7 +328,7 @@ local mainMod = "SUPER"
 
 hl.bind(mainMod .. " + " .. "RETURN", hl.dsp.exec_cmd("kitty"))
 
-hl.bind(mainMod .. " + " .. "X", hl.dsp.window.close())
+hl.bind(mainMod .. " + " .. "Q", hl.dsp.window.close())
 
 hl.bind(mainMod .. " + " .. "M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch exit"))
 
@@ -444,11 +452,11 @@ hl.bind("SUPER" .. " + " .. "D", hl.dsp.exec_cmd("~/.local/bin/rofi-slide top -s
 
 -- Move current window to previous workspace
 
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "left", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind(mainMod .. " + " .. "Page_Up", hl.dsp.focus({ workspace = "r-1" }))
 
 -- Move current window to next workspace
 
-hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "right", hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(mainMod .. " + " .. "Page_Down", hl.dsp.focus({ workspace = "r+1" }))
 
 -- Launch Firefox with SUPER + B
 

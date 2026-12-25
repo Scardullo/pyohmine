@@ -1,13 +1,27 @@
-| Key            | Action                               |
-| -------------- | ------------------------------------ |
-| SUPER + RETURN | Launch terminal                      |
-| SUPER + X      | Kill active window                   |
-| SUPER + M      | Shutdown / exit Hyprland             |
-| SUPER + E      | File manager                         |
-| SUPER + V      | Toggle floating (currently)          |
-| SUPER + R      | Launch menu                          |
-| SUPER + P      | Pseudotile toggle                    |
-| SUPER + J      | Layout toggle                        |
-| SUPER + D      | Wofi launcher                        |
-| SUPER + B      | Firefox                              |
-| SUPER + V      | **currently also listed as VS Code** |
+| Key                      | Action                               |
+| ------------------------ | ------------------------------------ |
+| SUPER + RETURN           | Launch terminal                      |
+| SUPER + Q                | Kill active window                   |
+| SUPER + PAGE UP / DOWN   | Previous / next workspace            |
+| SUPER + 1-0              | Switch workspace                     |
+| SUPER + SHIFT + 1-0      | Move window to workspace             |
+| SUPER + M                | Shutdown / exit Hyprland             |
+| SUPER + E                | File manager                         |
+| SUPER + V                | Toggle floating                      |
+| SUPER + F                | Fullscreen                           |
+| SUPER + S                | Toggle scratchpad                    |
+| SUPER + R                | Launch menu                          |
+| SUPER + P                | Pseudotile toggle                    |
+| SUPER + J                | Layout toggle                        |
+| SUPER + D                | Rofi launcher                        |
+| SUPER + O                | Theme switcher (p10k)                |
+| ALT + SPACE              | Theme switcher (starship)            |
+| SUPER + SPACE            | Wallpaper switcher                   |
+| SUPER + U                | Claude usage                         |
+| SUPER + T                | Date and time                        |
+| SUPER + A                | Visualizer settings                  |
+| SUPER + I                | Dock settings                        |
+| SUPER + B                | Firefox                              |
+| SUPER + C                | VS Code                              |
+| SUPER + PRINT            | Screenshot monitor                   |
+| SUPER + /                | Keybind cheat sheet                  |

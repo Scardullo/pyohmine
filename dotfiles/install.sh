@@ -166,7 +166,7 @@ install_dotfiles() {
   for dep in qs cava python3; do
     command -v "$dep" >/dev/null || warn "$dep is missing: the desktop visualizer and dock need it"
   done
-  # The dock's icon theme is set in its config.json (candy-icons-git, in pacman_Qm, by default).
+  # The dock's icon theme is set in its config.json (Gruvbox-Plus-Dark by default).
   local icons
   icons="$(sed -nE 's/.*"iconTheme": *"([^"]*)".*/\1/p' "$HOME/.config/quickshell/dock/config.json")"
   [[ -d /usr/share/icons/$icons || -d $HOME/.local/share/icons/$icons || -d $HOME/.icons/$icons ]] \
@@ -394,7 +394,8 @@ elif (( do_monitors )); then
   exit 0
 fi
 
-msg "Done. Reboot, log in through sddm, and pick a theme with ALT+SPACE."
-echo "     SUPER+ALT+SPACE switches wallpaper, SUPER+/ lists all keybinds."
+msg "Done. Reboot, log in through sddm, and pick a theme with SUPER+O (p10k) or ALT+SPACE (starship)."
+echo "     SUPER+SPACE switches wallpaper, SUPER+/ lists all keybinds."
+echo "     SUPER+Q closes a window, SUPER+PAGE UP/DOWN goes to the previous/next workspace."
 echo "     SUPER+A opens the desktop visualizer's settings, SUPER+I the dock's."
 echo "     The Claude usage module on waybar needs a Claude login: run claude once and sign in."

@@ -16,8 +16,10 @@ SUPER + E       Thunar
 SUPER + B       Firefox
 SUPER + C       VS Code
 SUPER + F       Fullscreen
-SUPER + X       Kill Window
+SUPER + Q       Kill Window
 SUPER + 1-0     Switch Workspace
+SUPER + PG_UP   Previous Workspace
+SUPER + PG_DOWN Next Workspace
 SUPER + SHIFT + 1-0 Move Window To Workspace
 SUPER + V       Toggle Floating
 SUPER + S       Toggle Scratchpad

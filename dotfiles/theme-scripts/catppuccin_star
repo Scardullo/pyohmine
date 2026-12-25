@@ -1,10 +1,18 @@
+#!/usr/bin/env bash
+# Switch to the catppuccin theme (starship prompt): wallpaper, kitty, hyprland, waybar.
+set -e
 mkdir -p "$HOME/.local/state"
 echo "$(basename "$0")" > "$HOME/.local/state/current-theme"
-wallpp /home/anthony/Pictures/wallpaper/boy-cat.webp 
+
+wallpp "/home/anthony/Pictures/wallpaper/boy-cat.webp"
+
 cp ~/.config/kitty/catppuccin ~/.config/kitty/kitty.conf
-cp ~/.config/hypr/catppuccin.lua ~/.config/hypr/hyprland.lua
 cp ~/Documents/fastfetch-configs/catppuccin ~/.config/fastfetch/config.jsonc
 cp ~/Documents/starship/catppuccin.toml ~/.config/starship.toml
 cp ~/Documents/zshrc/starship ~/.zshrc
+cp ~/.config/hypr/catppuccin.lua ~/.config/hypr/hyprland.lua
+hyprctl reload >/dev/null 2>&1 || true
+
 cp ~/.config/waybar/themes/catppuccin_style.css ~/.config/waybar/style.css
-pkill waybar; waybar &
+pkill waybar || true; sleep 0.3; waybar >/dev/null 2>&1 &
+disown
