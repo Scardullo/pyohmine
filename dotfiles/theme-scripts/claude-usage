@@ -36,7 +36,13 @@ def theme_red():
         theme = open(os.path.expanduser("~/.local/state/current-theme")).read().strip().removesuffix("_star")
     except OSError:
         theme = ""
-    conf = "dracula" if theme == "tokyo-night" else "kitty.conf"
+    conf = {
+        "tokyo-night": "dracula",
+        "catppuccin-mocha": "catppuccin",
+        "nord-dark": "nord",
+        "cream": "gruvbox",
+        "everforest-dark-medium": "everforest",
+    }.get(theme, "kitty.conf")
     try:
         for line in open(os.path.expanduser(f"~/.config/kitty/{conf}")):
             parts = line.split()

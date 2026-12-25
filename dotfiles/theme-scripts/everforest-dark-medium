@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Switch to the everforest-dark-medium theme: its own wallpaper and kitty colors, with everforest's hyprland, waybar and widgets.
+set -e
+mkdir -p "$HOME/.local/state"
+echo "$(basename "$0")" > "$HOME/.local/state/current-theme"
+
+wallpp "/home/anthony/Pictures/wallpaper/everforest_street.webp"
+
+cp ~/.config/kitty/everforest-dark-medium ~/.config/kitty/kitty.conf
+cp ~/Documents/fastfetch-configs/anime ~/.config/fastfetch/config.jsonc
+cp ~/Documents/zshrc/p10k ~/.zshrc
+cp ~/.config/hypr/everforest.lua ~/.config/hypr/hyprland.lua
+hyprctl reload >/dev/null 2>&1 || true
+
+cp ~/.config/waybar/themes/everforest_style.css ~/.config/waybar/style.css
+pkill waybar || true; sleep 0.3; waybar >/dev/null 2>&1 &
+disown

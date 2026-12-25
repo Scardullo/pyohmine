@@ -11,8 +11,15 @@ theme=$(cat "$HOME/.local/state/current-theme" 2>/dev/null)
 [ "$theme" = hacker ] && theme=hacker_crt
 theme="${theme%_star}"
 
-declare -A KITTY_PALETTE_OVERRIDE=( [tokyo-night]="dracula" )
-declare -A ACCENT_IS_FG=( [gruvbox]=1 [silvia]=1 [elemental]=1 [everforest]=1 [brenda]=1 )
+declare -A KITTY_PALETTE_OVERRIDE=(
+  [tokyo-night]="dracula"
+  # Ryoku kitty themes: the popups and widgets keep the colors of the theme whose bar they use.
+  [catppuccin-mocha]="catppuccin"
+  [nord-dark]="nord"
+  [cream]="gruvbox"
+  [everforest-dark-medium]="everforest"
+)
+declare -A ACCENT_IS_FG=( [gruvbox]=1 [silvia]=1 [elemental]=1 [everforest]=1 [brenda]=1 [cream]=1 [everforest-dark-medium]=1 )
 declare -A ACCENT_OVERRIDE=( [hacker]="#87a987" [hacker_crt]="#33ff33" )
 
 kitty_conf="$KITTY_DIR/kitty.conf"

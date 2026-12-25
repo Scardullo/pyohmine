@@ -98,6 +98,11 @@ hex_to_rgba() {
 # matching Tokyo Night colors (#1a1b26 / #c0caf5 / #7aa2f7).
 declare -A KITTY_PALETTE_OVERRIDE=(
   [tokyo-night]="dracula"
+  # Ryoku kitty themes: the popups and widgets keep the colors of the theme whose bar they use.
+  [catppuccin-mocha]="catppuccin"
+  [nord-dark]="nord"
+  [cream]="gruvbox"
+  [everforest-dark-medium]="everforest"
 )
 
 # Themes whose popup accent should just be their foreground color.
@@ -107,6 +112,8 @@ declare -A ACCENT_IS_FG=(
   [elemental]=1
   [everforest]=1
   [brenda]=1
+  [cream]=1
+  [everforest-dark-medium]=1
 )
 
 # Themes whose popup accent is a fixed color (matches that theme's rofi/waybar accent).
