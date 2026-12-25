@@ -1,0 +1,71 @@
+# Everforest Dark Medium -- as rendered by Ryoku
+# font_family JetBrainsMono Nerd Font
+font_size 15.0
+
+confirm_os_window_close 0
+
+# The basic colors
+foreground              #d3c6aa
+background              #232a2e
+selection_foreground    #d3c6aa
+selection_background    #7a8478
+
+# Cursor colors
+cursor                  #d3c6aa
+cursor_text_color       #232a2e
+
+# URL underline color when hovering with mouse
+url_color               #83c092
+
+# Kitty window border colors
+active_border_color     #a7c080
+inactive_border_color   #7a8478
+bell_border_color       #e67e80
+
+# Tab bar colors
+active_tab_foreground   #232a2e
+active_tab_background   #a7c080
+inactive_tab_foreground #d3c6aa
+inactive_tab_background #343f44
+tab_bar_background      #232a2e
+
+# The 16 terminal colors
+
+# black
+color0 #232a2e
+color8 #7a8478
+
+# red
+color1 #e67e80
+color9 #e67e80
+
+# green
+color2 #a7c080
+color10 #a7c080
+
+# yellow
+color3 #83c092
+color11 #83c092
+
+# blue
+color4 #7fbbb3
+color12 #7fbbb3
+
+# magenta
+color5 #a7c080
+color13 #a7c080
+
+# cyan
+color6 #83c092
+color14 #7a8478
+
+# white
+color7 #d3c6aa
+color15 #a7c080
+
+# BEGIN_KITTY_FONTS
+font_family      family="Agave Nerd Font Mono"
+bold_font        auto
+italic_font      auto
+bold_italic_font auto
+# END_KITTY_FONTS

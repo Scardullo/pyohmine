@@ -1,0 +1,71 @@
+# Nord Dark -- as rendered by Ryoku
+# font_family JetBrainsMono Nerd Font
+font_size 15.0
+
+confirm_os_window_close 0
+
+# The basic colors
+foreground              #eceff4
+background              #2e3440
+selection_foreground    #eceff4
+selection_background    #4c566a
+
+# Cursor colors
+cursor                  #eceff4
+cursor_text_color       #2e3440
+
+# URL underline color when hovering with mouse
+url_color               #8fbcbb
+
+# Kitty window border colors
+active_border_color     #88c0d0
+inactive_border_color   #4c566a
+bell_border_color       #bf616a
+
+# Tab bar colors
+active_tab_foreground   #2e3440
+active_tab_background   #88c0d0
+inactive_tab_foreground #eceff4
+inactive_tab_background #3b4252
+tab_bar_background      #2e3440
+
+# The 16 terminal colors
+
+# black
+color0 #2e3440
+color8 #4c566a
+
+# red
+color1 #bf616a
+color9 #bf616a
+
+# green
+color2 #88c0d0
+color10 #88c0d0
+
+# yellow
+color3 #8fbcbb
+color11 #8fbcbb
+
+# blue
+color4 #81a1c1
+color12 #81a1c1
+
+# magenta
+color5 #88c0d0
+color13 #88c0d0
+
+# cyan
+color6 #8fbcbb
+color14 #4c566a
+
+# white
+color7 #eceff4
+color15 #88c0d0
+
+# BEGIN_KITTY_FONTS
+font_family      family="Agave Nerd Font Mono"
+bold_font        auto
+italic_font      auto
+bold_italic_font auto
+# END_KITTY_FONTS

@@ -1,0 +1,71 @@
+# Catppuccin Mocha -- as rendered by Ryoku
+# font_family JetBrainsMono Nerd Font
+font_size 15.0
+
+confirm_os_window_close 0
+
+# The basic colors
+foreground              #cdd6f4
+background              #1e1e2e
+selection_foreground    #cdd6f4
+selection_background    #a6adc8
+
+# Cursor colors
+cursor                  #cdd6f4
+cursor_text_color       #1e1e2e
+
+# URL underline color when hovering with mouse
+url_color               #94e2d5
+
+# Kitty window border colors
+active_border_color     #b4befe
+inactive_border_color   #a6adc8
+bell_border_color       #f38ba8
+
+# Tab bar colors
+active_tab_foreground   #1e1e2e
+active_tab_background   #b4befe
+inactive_tab_foreground #cdd6f4
+inactive_tab_background #313244
+tab_bar_background      #1e1e2e
+
+# The 16 terminal colors
+
+# black
+color0 #1e1e2e
+color8 #a6adc8
+
+# red
+color1 #f38ba8
+color9 #f38ba8
+
+# green
+color2 #b4befe
+color10 #b4befe
+
+# yellow
+color3 #94e2d5
+color11 #94e2d5
+
+# blue
+color4 #f2cdcd
+color12 #f2cdcd
+
+# magenta
+color5 #b4befe
+color13 #b4befe
+
+# cyan
+color6 #94e2d5
+color14 #a6adc8
+
+# white
+color7 #cdd6f4
+color15 #b4befe
+
+# BEGIN_KITTY_FONTS
+font_family      family="Agave Nerd Font Mono"
+bold_font        auto
+italic_font      auto
+bold_italic_font auto
+# END_KITTY_FONTS

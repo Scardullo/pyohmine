@@ -1,0 +1,71 @@
+# Cream -- as rendered by Ryoku
+# font_family JetBrainsMono Nerd Font
+font_size 15.0
+
+confirm_os_window_close 0
+
+# The basic colors
+foreground              #d4be98
+background              #282828
+selection_foreground    #d4be98
+selection_background    #504945
+
+# Cursor colors
+cursor                  #d4be98
+cursor_text_color       #282828
+
+# URL underline color when hovering with mouse
+url_color               #7db2ba
+
+# Kitty window border colors
+active_border_color     #a9b665
+inactive_border_color   #504945
+bell_border_color       #ea6962
+
+# Tab bar colors
+active_tab_foreground   #282828
+active_tab_background   #a9b665
+inactive_tab_foreground #d4be98
+inactive_tab_background #32302f
+tab_bar_background      #282828
+
+# The 16 terminal colors
+
+# black
+color0 #282828
+color8 #504945
+
+# red
+color1 #ea6962
+color9 #ea6962
+
+# green
+color2 #a9b665
+color10 #a9b665
+
+# yellow
+color3 #7db2ba
+color11 #7db2ba
+
+# blue
+color4 #d8a657
+color12 #d8a657
+
+# magenta
+color5 #a9b665
+color13 #a9b665
+
+# cyan
+color6 #7db2ba
+color14 #504945
+
+# white
+color7 #d4be98
+color15 #a9b665
+
+# BEGIN_KITTY_FONTS
+font_family      family="Agave Nerd Font Mono"
+bold_font        auto
+italic_font      auto
+bold_italic_font auto
+# END_KITTY_FONTS
