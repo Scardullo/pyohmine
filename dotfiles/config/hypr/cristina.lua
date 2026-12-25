@@ -289,11 +289,20 @@ hl.bind("SUPER + A",       hl.dsp.exec_cmd("~/.local/bin/visualizer-menu"))     
 hl.bind("SUPER + I",       hl.dsp.exec_cmd("~/.local/bin/dock-menu"))            -- Dock settings
 hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("~/.local/bin/wallpaper-switcher"))
 
--- Move current window to previous/next workspace (note: your original conf uses the
--- "workspace" dispatcher here, not "movetoworkspace" -- that's a focus change, not a
--- window move. Translated as-is/faithfully, not "fixed".)
-hl.bind(mainMod .. " + Page_Up",   hl.dsp.focus({ workspace = "m-1" }))
-hl.bind(mainMod .. " + Page_Down", hl.dsp.focus({ workspace = "m+1" }))
+-- SUPER + Page Up/Down: previous/next workspace on the main monitor, empty ones included
+-- (1 -> 3 -> 4 ... 10). "r" skips workspaces pinned to another monitor, so it never lands on 2.
+-- Stops at 10, and does nothing on the second monitor, which only has workspace 2.
+local function step_workspace(step)
+    return function()
+        local ws = hl.get_active_workspace()
+        local id = ws and ws.id or 0
+        if id == 2 and #hl.get_monitors() > 1 then return end
+        if id >= 10 and step > 0 then return end
+        hl.dispatch(hl.dsp.focus({ workspace = step > 0 and "r+1" or "r-1" }))
+    end
+end
+hl.bind(mainMod .. " + Page_Up",   step_workspace(-1))
+hl.bind(mainMod .. " + Page_Down", step_workspace(1))
 
 -- Launch Firefox with SUPER + B
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("firefox"))
