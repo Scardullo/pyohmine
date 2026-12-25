@@ -83,9 +83,3 @@ tooltip {
 tooltip label {
     color: #ebdbb2;
 }
-
-/* Claude usage: dimmed while the last fetch failed */
-
-#custom-claude.stale {
-    opacity: 0.6;
-}

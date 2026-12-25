@@ -24,7 +24,7 @@ ICON_RISE = os.environ.get("CLAUDE_USAGE_ICON_RISE", "-1pt")
 MAX_AGE = 295     # waybar runs this every 60s, but only every 5th run fetches
 QUICK_AGE = 55    # retry sooner when the last failure never reached the server (offline, token expired)
 BACKOFF, BACKOFF_MAX = 300, 3600   # wait after a 429, doubling each time
-MIN_AGE = 20      # don't hammer the endpoint when the overlay is shown repeatedly
+MIN_AGE = 120     # don't hammer the endpoint when the overlay is shown repeatedly
 CREDS = os.path.expanduser("~/.claude/.credentials.json")
 RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 CACHE = os.path.join(RUN, "claude-usage.json")
@@ -155,7 +155,7 @@ def get(min_age):
 
 
 def main():
-    # The class is always "normal": the GTK theme colors "error"/"warning" itself, and waybar's css dims "stale".
+    # The class is always "normal": the GTK theme colors "error"/"warning" itself.
     if "--refresh" in sys.argv:
         get(MIN_AGE)
         return
