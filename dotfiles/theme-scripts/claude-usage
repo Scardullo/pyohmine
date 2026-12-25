@@ -6,7 +6,8 @@
 
 Usage comes from the same endpoint Claude Code's /usage reads, with the OAuth token Claude Code keeps
 in ~/.claude/.credentials.json (Claude Code refreshes it whenever it runs; this never does). The result
-is cached in $XDG_RUNTIME_DIR/claude-usage.json, which claude-osd reads:
+is cached in $XDG_RUNTIME_DIR/claude-usage.json, which claude-osd reads, with a copy in ~/.cache that
+survives reboots. After a 429, "retry_at" blocks all fetches for 5 min, doubling up to an hour:
 
     {"fetched_at": epoch, "plan": "pro", "error": "" | message,
      "rows": [{"label": "Session", "percent": 8, "resets_at": epoch}, ...]}
@@ -20,37 +21,16 @@ ICON = "\ue4a0"   # Claude mascot, from ~/.local/share/fonts/ClaudeMascot.ttf (p
 ICON_FONT = os.environ.get("CLAUDE_USAGE_ICON_FONT", "Claude Mascot")
 # Vertical nudge for the glyph (Pango "rise"; negative = lower). 1pt is about 1.33px.
 ICON_RISE = os.environ.get("CLAUDE_USAGE_ICON_RISE", "-1pt")
-MAX_AGE = 55      # waybar polls every 60s
+MAX_AGE = 295     # waybar runs this every 60s, but only every 5th run fetches
+QUICK_AGE = 55    # retry sooner when the last failure never reached the server (offline, token expired)
+BACKOFF, BACKOFF_MAX = 300, 3600   # wait after a 429, doubling each time
 MIN_AGE = 20      # don't hammer the endpoint when the overlay is shown repeatedly
 CREDS = os.path.expanduser("~/.claude/.credentials.json")
 RUN = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 CACHE = os.path.join(RUN, "claude-usage.json")
+SAVED = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "claude-usage.json")
 LOCK = os.path.join(RUN, "claude-usage.lock")
 URL = "https://api.anthropic.com/api/oauth/usage"
-NEAR_LIMIT = 80   # icon turns red once any limit (session or weekly) reaches this percent
-
-
-def theme_red():
-    """The active theme's red (kitty color1), picked the way volume-osd-colors picks its palette."""
-    try:
-        theme = open(os.path.expanduser("~/.local/state/current-theme")).read().strip().removesuffix("_star")
-    except OSError:
-        theme = ""
-    conf = {
-        "tokyo-night": "dracula",
-        "catppuccin-mocha": "catppuccin",
-        "nord-dark": "nord",
-        "cream": "gruvbox",
-        "everforest-dark-medium": "everforest",
-    }.get(theme, "kitty.conf")
-    try:
-        for line in open(os.path.expanduser(f"~/.config/kitty/{conf}")):
-            parts = line.split()
-            if len(parts) >= 2 and parts[0] == "color1" and parts[1].startswith("#"):
-                return parts[1]
-    except OSError:
-        pass
-    return "#e06c75"
 
 
 def epoch(iso):
@@ -61,18 +41,34 @@ def epoch(iso):
 
 
 def load_cache():
-    try:
-        with open(CACHE) as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return {}
+    for path in (CACHE, SAVED):   # CACHE is wiped on reboot
+        try:
+            with open(path) as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            pass
+    return {}
 
 
 def save_cache(d):
-    tmp = CACHE + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(d, f)
-    os.replace(tmp, CACHE)
+    for path in (CACHE, SAVED):
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path + ".tmp", "w") as f:
+                json.dump(d, f)
+            os.replace(path + ".tmp", path)
+        except OSError:
+            if path == CACHE:
+                raise
+
+
+def due(d, min_age):
+    now = time.time()
+    if 0 < d.get("retry_at", 0) - now <= BACKOFF_MAX:   # further ahead means the clock changed
+        return False
+    if d.get("quick_retry"):
+        min_age = min(min_age, QUICK_AGE)
+    return not 0 <= now - d.get("fetched_at", 0) < min_age
 
 
 def rows_from(data):
@@ -103,6 +99,7 @@ def rows_from(data):
 def fetch(old):
     out = dict(old)
     out["fetched_at"] = int(time.time())
+    out["quick_retry"] = True   # cleared once the server answers
     try:
         with open(CREDS) as f:
             oauth = json.load(f)["claudeAiOauth"]
@@ -124,8 +121,19 @@ def fetch(old):
         out["rows"] = rows_from(data)
         out["error"] = ""
         out["ok_at"] = out["fetched_at"]
+        out["quick_retry"] = False
+        out["retry_at"] = out["rate_limits"] = 0
     except Exception as e:   # keep the last good rows, flag them as stale
         code = getattr(e, "code", None)
+        out["quick_retry"] = code is None
+        if code == 429:
+            n = out["rate_limits"] = out.get("rate_limits", 0) + 1
+            wait = min(BACKOFF * 2 ** min(n - 1, 10), BACKOFF_MAX)
+            try:
+                wait = min(max(wait, int(e.headers.get("Retry-After") or 0)), BACKOFF_MAX)
+            except ValueError:
+                pass
+            out["retry_at"] = int(time.time()) + wait
         out["error"] = "Token rejected: open claude to refresh" if code == 401 else \
                        f"Fetch failed ({code or type(e).__name__})"
     return out
@@ -133,35 +141,32 @@ def fetch(old):
 
 def get(min_age):
     d = load_cache()
-    if time.time() - d.get("fetched_at", 0) < min_age:
+    if not due(d, min_age) and os.path.exists(CACHE):
         return d
     with open(LOCK, "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         d = load_cache()   # another caller may have just fetched
-        if time.time() - d.get("fetched_at", 0) >= min_age:
+        if due(d, min_age):
             d = fetch(d)
+            save_cache(d)
+        elif not os.path.exists(CACHE):   # first run after a reboot: give claude-osd its copy
             save_cache(d)
     return d
 
 
 def main():
+    # The class is always "normal": the GTK theme colors "error"/"warning" itself, and waybar's css dims "stale".
     if "--refresh" in sys.argv:
         get(MIN_AGE)
         return
     d = get(MAX_AGE)
     rows = d.get("rows") or []
     if not rows:
-        print(json.dumps({"text": f"<span font_family='{ICON_FONT}' rise='{ICON_RISE}'>{ICON}</span> --", "class": "error", "tooltip": d.get("error", "")}))
+        print(json.dumps({"text": f"<span font_family='{ICON_FONT}' rise='{ICON_RISE}'>{ICON}</span> --", "class": "normal", "tooltip": d.get("error", "")}))
         return
     pct = rows[0]["percent"]
-    worst = max(r["percent"] for r in rows)
-    near = worst >= NEAR_LIMIT or os.environ.get("CLAUDE_USAGE_FORCE_RED")
-    cls = "critical" if near else "warning" if worst >= 70 else "normal"
-    if d.get("error"):
-        cls += " stale"
-    color = f" color='{theme_red()}'" if near else ""
-    icon = f"<span font_family='{ICON_FONT}' rise='{ICON_RISE}'{color}>{ICON}</span>"
-    print(json.dumps({"text": f"{icon} {pct}%", "class": cls, "percentage": pct, "tooltip": ""}))
+    icon = f"<span font_family='{ICON_FONT}' rise='{ICON_RISE}'>{ICON}</span>"
+    print(json.dumps({"text": f"{icon} {pct}%", "class": "normal", "percentage": pct, "tooltip": ""}))
 
 
 if __name__ == "__main__":

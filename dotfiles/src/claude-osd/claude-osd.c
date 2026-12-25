@@ -276,11 +276,6 @@ static void load_data(void) {
         gtk_label_set_text(GTK_LABEL(r->pct), ps);
         g_autofree char *rs = reset_text((gint64)num(ro, "resets_at"), now);
         gtk_label_set_text(GTK_LABEL(r->reset), rs);
-        GtkStyleContext *sc = gtk_widget_get_style_context(r->pct);
-        gtk_style_context_remove_class(sc, "warn");
-        gtk_style_context_remove_class(sc, "crit");
-        if (pct >= 90) gtk_style_context_add_class(sc, "crit");
-        else if (pct >= 70) gtk_style_context_add_class(sc, "warn");
         gtk_widget_show_all(r->box);
         gtk_widget_queue_draw(r->bar);
     }
@@ -327,10 +322,8 @@ static void load_theme(void) {
         "#plan { color: %s; font-weight: bold; }"
         ".rowname { font-weight: bold; }"
         ".pct { color: %s; font-weight: bold; font-size: 15px; }"
-        ".pct.warn { color: mix(%s, #e5c07b, 0.6); }"
-        ".pct.crit { color: mix(%s, #e06c75, 0.7); }"
         ".reset, #foot { color: alpha(%s, 0.65); font-size: 12px; }",
-        bg, acc, r * 2, fg, acc, acc, acc, acc, acc, fg);
+        bg, acc, r * 2, fg, acc, acc, acc, fg);
     gtk_css_provider_load_from_data(css, style, -1, NULL);
 }
 
