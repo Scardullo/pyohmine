@@ -1,8 +1,8 @@
-/* Main menu: the block-letter ARCH banner from the fastfetch config, centered above buttons for the
+/* Main menu: the block-letter ARCH banner from the fastfetch config, above buttons for the
  * app launcher, theme switcher, wallpaper switcher, keybind cheatsheet, power off and reboot.
  *
- * It copies rofi: the surface fills the space the bar and dock leave free, with the menu in its
- * center, and slides in from the top (same Hyprland layer animation as ~/.local/bin/rofi-slide).
+ * The surface fills the space the bar and dock leave free, with the menu in its top left corner,
+ * under waybar's logo, and slides in from the top (same Hyprland layer animation as ~/.local/bin/rofi-slide).
  * It takes the keyboard while open.
  *
  * Opens when:
@@ -42,6 +42,7 @@
 #define LINE_OFF    2      /* half the distance between the two strokes of a double line */
 #define BANNER_COLS 32
 #define BANNER_ROWS 6
+#define EDGE_GAP    6      /* px from the bar and the screen's left edge, as waybar's logo module */
 #define HOVER_POLLS 2      /* polls in a row on the logo before it opens, so passing over it doesn't */
 #define POLL_MS     100    /* pointer poll interval */
 
@@ -468,8 +469,10 @@ int main(int argc, char **argv) {
                                               GTK_STYLE_PROVIDER_PRIORITY_USER);
 
     box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 20);
-    gtk_widget_set_halign(box, GTK_ALIGN_CENTER);
-    gtk_widget_set_valign(box, GTK_ALIGN_CENTER);
+    gtk_widget_set_halign(box, GTK_ALIGN_START);
+    gtk_widget_set_valign(box, GTK_ALIGN_START);
+    gtk_widget_set_margin_start(box, EDGE_GAP);
+    gtk_widget_set_margin_top(box, EDGE_GAP);
     gtk_widget_set_name(box, "osd");
     GtkWidget *banner = gtk_drawing_area_new();
     gtk_widget_set_size_request(banner, BANNER_COLS * CELL_W, BANNER_ROWS * CELL_H);
