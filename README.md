@@ -9,6 +9,24 @@ Its jenk but its my jenk
 
 ## Hyprland dotfiles (screenshots below)
 
+### Welcome screen
+
+Shows up the first time you log in after installing, and explains the keybinds, the theme switchers and how to set up your own prompt with `p10k configure`. Once you close it, it stays closed. Run `pyohmine-welcome` in a terminal to see it again.
+
+<img width="1100" alt="Welcome to pyohmine! screen" src="screenshots/welcome.png" />
+
+### Main menu
+
+Press `SUPER + X` or hover the Arch logo in the bar. It has buttons for apps, themes, wallpapers, keybinds, power off and reboot. Use the mouse, or the arrow keys and `ENTER`. `ESC` closes it.
+
+> Power off and reboot happen right away, without asking first.
+
+<img width="1100" alt="Main menu" src="screenshots/main-menu.png" />
+
+Both follow the colors of the current theme.
+
+### Themes
+
 Gruvbox
 <img width="2560" height="1440" alt="2026-09-13-173646_hyprshot" src="https://github.com/user-attachments/assets/451fa174-c552-4f75-ae51-f278581f4adf" />
 
