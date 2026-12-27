@@ -192,7 +192,7 @@ install_dotfiles() {
   #                    by hypr/autostart, data from ~/.local/bin/claude-usage)
   #   clock-osd        date/time overlay under waybar's clock module (hover / SUPER+T; started by
   #                    hypr/autostart)
-  #   arch-osd         Arch banner with power off / reboot buttons under waybar's logo (hover / SUPER+X;
+  #   arch-osd         main menu: apps, themes, wallpapers, keybinds, power (hover waybar's logo / SUPER+X;
   #                    started by hypr/autostart)
   msg "Building rofi-name-label, volume-osd, claude-osd, clock-osd and arch-osd into ~/.local/bin"
   place "$DOTS/src/" "$HOME/.local/src/" src

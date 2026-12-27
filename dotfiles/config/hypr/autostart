@@ -24,7 +24,7 @@ waybar &
 # Date/time overlay under waybar's clock module (hover / SUPER+T; ~/.local/src/clock-osd)
 ~/.local/bin/clock-osd &
 
-# Arch banner + power off / reboot buttons under waybar's logo (hover / SUPER+X; ~/.local/src/arch-osd)
+# Main menu: apps, themes, wallpapers, keybinds, power (hover waybar's logo / SUPER+X; ~/.local/src/arch-osd)
 ~/.local/bin/arch-osd &
 
 # Idle daemon (retries if it exits early at login; output logged to ~/.cache/hypridle.log)

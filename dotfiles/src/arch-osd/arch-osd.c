@@ -1,15 +1,20 @@
-/* Arch overlay: the block-letter ARCH banner from the fastfetch config with Power Off and Reboot
- * buttons under it, shown just below waybar's Arch logo. Same placement rules and look as clock-osd
- * (overlay layer, never takes the keyboard, reserves no space), except that it accepts clicks.
+/* Main menu: the block-letter ARCH banner from the fastfetch config, centered above buttons for the
+ * app launcher, theme switcher, wallpaper switcher, keybind cheatsheet, power off and reboot.
  *
- * Shows when:
- *   - the pointer is over waybar's logo module (polled from Hyprland's socket, the module found
- *     through waybar's accessibility tree by its U+F303 glyph), for as long as the pointer stays on
- *     the logo or the overlay, plus HOVER_MS;
- *   - it gets SIGUSR1 (`pkill -USR1 -x arch-osd`, bound to SUPER+X in hyprland.lua): toggles it on
- *     the focused monitor, for up to PINNED_MS.
+ * It copies rofi: the surface fills the space the bar and dock leave free, with the menu in its
+ * center, and slides in from the top (same Hyprland layer animation as ~/.local/bin/rofi-slide).
+ * It takes the keyboard while open.
  *
- * The buttons act on a single click, with no confirmation.
+ * Opens when:
+ *   - the pointer rests on waybar's logo module (polled from Hyprland's socket, the module found
+ *     through waybar's accessibility tree by its U+F303 glyph);
+ *   - it gets SIGUSR1 (`pkill -USR1 -x arch-osd`, bound to SUPER+X in hyprland.lua), which toggles
+ *     it on the focused monitor.
+ * Closes on Escape, SUPER+X, a click outside the menu, or picking something.
+ *
+ * Arrow keys / Tab move between buttons and Enter picks one. The buttons act at once, with no
+ * confirmation. Apps and Keybinds run whatever SUPER+D and SUPER+/ are bound to in the live
+ * hyprland.lua, so they always follow the active theme.
  *
  * Colors come from ~/.local/bin/volume-osd-colors (the active theme's palette), re-read on each show.
  *
@@ -37,10 +42,7 @@
 #define LINE_OFF    2      /* half the distance between the two strokes of a double line */
 #define BANNER_COLS 32
 #define BANNER_ROWS 6
-#define GAP_BELOW   6      /* px between the bar and the overlay */
-#define EDGE_MARGIN 10     /* keep this far from the monitor's sides */
-#define HOVER_MS    300    /* how long it stays up after the pointer leaves */
-#define PINNED_MS   10000  /* how long a keybind toggle keeps it up */
+#define HOVER_POLLS 2      /* polls in a row on the logo before it opens, so passing over it doesn't */
 #define POLL_MS     100    /* pointer poll interval */
 
 /* Overridable at build time (-DPOWEROFF_CMD=...) so the buttons can be tested harmlessly. */
@@ -51,6 +53,16 @@
 #define REBOOT_CMD "systemctl reboot"
 #endif
 
+#define THEMES_CMD     "~/.local/bin/theme-switcher"
+#define WALLPAPERS_CMD "~/.local/bin/wallpaper-switcher"
+/* Used only if the bind can't be found in hyprland.lua. */
+#define APPS_FALLBACK  "~/.local/bin/rofi-slide top -show drun"
+#define KEYS_FALLBACK  "~/.config/hypr/scripts/keybinds.sh"
+
+#define APPS_ICON   "\U000f003b"   /* nf-md-apps */
+#define THEMES_ICON "\uf1fc"       /* nf-fa-paint_brush, as in theme-switcher */
+#define WALLS_ICON  "\uf03e"       /* nf-fa-image, as in wallpaper-switcher */
+#define KEYS_ICON   "\U000f030c"   /* nf-md-keyboard */
 #define POWER_ICON  "\U000f0425"   /* nf-md-power */
 #define REBOOT_ICON "\U000f0709"   /* nf-md-restart */
 
@@ -72,11 +84,9 @@ static Mod mods[8];
 static int nmods;
 static gint64 mods_at;
 
-static GtkWidget *win, *box;
+static GtkWidget *win, *box, *first_button;
 static GtkCssProvider *css;
-static char cur_mon[64];
-static int cur_left;
-static gint64 visible_until;
+static int hover_polls;
 static gboolean was_in_bar;
 static GRegex *logo_re;
 
@@ -247,13 +257,13 @@ static void load_theme(void) {
     /* Radius 14 like clock-osd, or 0 when hyprland rounding is 0. */
     g_autofree char *style = g_strdup_printf(
         "window { background: transparent; }"
-        "#osd { background: %s; border: 2px solid %s; border-radius: %dpx; padding: 18px 28px; }"
+        "#osd { background: %s; border: 2px solid %s; border-radius: %dpx; padding: 24px 28px; }"
         "#banner { color: %s; }"
         "button { background: transparent; border: 2px solid %s; border-radius: %dpx;"
-        "         box-shadow: none; text-shadow: none; outline: none; padding: 8px 14px; }"
+        "         box-shadow: none; text-shadow: none; outline: none; padding: 10px 14px; }"
         "button label { color: %s; font: bold 15px \"" FONT "\"; }"
-        "button:hover { background: %s; }"
-        "button:hover label { color: %s; }",
+        "button:focus { background: %s; }"
+        "button:focus label { color: %s; }",
         bg, acc, r > 0 ? 14 : 0, acc, acc, r > 0 ? 10 : 0, acc, acc, bg);
     gtk_css_provider_load_from_data(css, style, -1, NULL);
 }
@@ -269,59 +279,83 @@ static GdkMonitor *gdk_monitor_for(Mon *m) {
     return NULL;
 }
 
-/* Centre the overlay under the logo of monitor m, as far as the screen edge allows. */
-static void place(Mon *m) {
-    int w = 0;
-    gtk_widget_get_preferred_width(box, NULL, &w);
-    Mod *md = module_for(m);
-    int left = (md ? md->x + md->w / 2 : 0) - w / 2;
-    cur_left = CLAMP(left, EDGE_MARGIN, MAX(EDGE_MARGIN, m->w - w - EDGE_MARGIN));
-    gtk_layer_set_margin(GTK_WINDOW(win), GTK_LAYER_SHELL_EDGE_LEFT, cur_left);
-}
-
-static void show_on(Mon *m, int ms) {
-    gboolean visible = gtk_widget_get_visible(win);
-    if (visible && strcmp(cur_mon, m->name) != 0) { gtk_widget_hide(win); visible = FALSE; }
-    if (!visible) {
-        load_theme();
-        gtk_layer_set_monitor(GTK_WINDOW(win), gdk_monitor_for(m));
-        g_strlcpy(cur_mon, m->name, sizeof cur_mon);
-        gtk_window_resize(GTK_WINDOW(win), 1, 1);   /* shrink to fit */
-        place(m);
-        gtk_widget_show(win);
-    }
-    gint64 until = g_get_monotonic_time() + (gint64)ms * 1000;
-    if (until > visible_until) visible_until = until;
-}
-
 static void hide(void) {
     gtk_widget_hide(win);
-    visible_until = 0;
 }
 
-/* Is the monitor-local point on the overlay, or in the gap between it and the bar? */
-static gboolean over_overlay(Mon *m, int lx, int ly) {
-    if (!gtk_widget_get_visible(win) || strcmp(cur_mon, m->name) != 0) return FALSE;
-    int w = gtk_widget_get_allocated_width(win), h = gtk_widget_get_allocated_height(win);
-    return lx >= cur_left && lx < cur_left + w && ly >= m->bar && ly < m->bar + GAP_BELOW + h;
+static void show_on(Mon *m) {
+    if (gtk_widget_get_visible(win)) return;
+    load_theme();
+    /* Sent on every show, as rofi-slide does, because a Hyprland config reload drops the rule. */
+    JsonNode *n = hypr("eval hl.layer_rule({ name = \"arch-osd-slide\", enabled = true, "
+                       "match = { namespace = \"^arch-osd$\" }, animation = \"slide top\" })");
+    if (n) json_node_unref(n);
+    gtk_layer_set_monitor(GTK_WINDOW(win), gdk_monitor_for(m));
+    gtk_widget_grab_focus(first_button);
+    gtk_widget_show(win);
 }
 
 static gboolean on_toggle(gpointer data) {
     if (gtk_widget_get_visible(win)) { hide(); return G_SOURCE_CONTINUE; }
     load_monitors();
-    load_modules();
     Mon *m = focused_monitor();
-    if (m) show_on(m, PINNED_MS);
+    if (m) show_on(m);
     return G_SOURCE_CONTINUE;
 }
 
-static void on_button(GtkButton *b, gpointer cmd) {
+/* The command hyprland.lua binds to a key ("D", "slash"), or NULL. */
+static char *bound_command(const char *key) {
+    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "hypr/hyprland.lua", NULL);
+    g_autofree char *conf = NULL;
+    if (!g_file_get_contents(path, &conf, NULL, NULL)) return NULL;
+    g_autofree char *pat = g_strdup_printf(
+        "^[ \\t]*hl\\.bind\\([^,\\n]*\\+ %s\",\\s*hl\\.dsp\\.exec_cmd\\(\"([^\"\\n]+)\"\\)", key);
+    g_autoptr(GRegex) re = g_regex_new(pat, G_REGEX_MULTILINE, 0, NULL);
+    g_autoptr(GMatchInfo) mi = NULL;
+    return re && g_regex_match(re, conf, 0, &mi) ? g_match_info_fetch(mi, 1) : NULL;
+}
+
+static void run(const char *cmd) {
     GError *err = NULL;
+    char *argv[] = { "/bin/sh", "-c", (char *)cmd, NULL };
     hide();
-    if (!g_spawn_command_line_async(cmd, &err)) {
-        g_printerr("arch-osd: %s: %s\n", (const char *)cmd, err->message);
+    if (!g_spawn_async(g_get_home_dir(), argv, NULL, G_SPAWN_DEFAULT, NULL, NULL, NULL, &err)) {
+        g_printerr("arch-osd: %s: %s\n", cmd, err->message);
         g_error_free(err);
     }
+}
+
+static void on_button(GtkButton *b, gpointer cmd) { run(cmd); }
+
+static void on_apps(GtkButton *b, gpointer data) {
+    g_autofree char *cmd = bound_command("D");
+    run(cmd ? cmd : APPS_FALLBACK);
+}
+
+static void on_keybinds(GtkButton *b, gpointer data) {
+    g_autofree char *cmd = bound_command("slash");
+    run(cmd ? cmd : KEYS_FALLBACK);
+}
+
+static gboolean on_key(GtkWidget *w, GdkEventKey *e, gpointer data) {
+    if (e->keyval != GDK_KEY_Escape) return FALSE;
+    hide();
+    return TRUE;
+}
+
+/* Clicks on the buttons never get here. */
+static gboolean on_click(GtkWidget *w, GdkEventButton *e, gpointer data) {
+    GtkAllocation a;
+    gtk_widget_get_allocation(box, &a);
+    if (e->x < a.x || e->x >= a.x + a.width || e->y < a.y || e->y >= a.y + a.height) hide();
+    return TRUE;
+}
+
+/* One highlight for both keyboard and mouse. On motion rather than enter, so a menu that slides
+ * in under a resting pointer doesn't change the selection. */
+static gboolean on_motion(GtkWidget *b, GdkEventMotion *e, gpointer data) {
+    if (!gtk_widget_has_focus(b)) gtk_widget_grab_focus(b);
+    return FALSE;
 }
 
 static gboolean tick(gpointer data) {
@@ -333,20 +367,20 @@ static gboolean tick(gpointer data) {
         JsonObject *o = json_node_get_object(n);
         int cx = num(o, "x"), cy = num(o, "y");
         Mon *m = monitor_at(cx, cy);
+        gboolean on_logo = FALSE;
         gboolean in_bar = m && m->bar > 0 && cy - m->y < m->bar;
         if (in_bar) {
             if (!was_in_bar || now - mods_at > G_USEC_PER_SEC) load_modules();
             Mod *md = module_for(m);
             /* The logo is the first module, so the margin left of it counts too. */
-            if (md && cx - m->x < md->x + md->w) show_on(m, HOVER_MS);
-        } else if (m && over_overlay(m, cx - m->x, cy - m->y)) {
-            show_on(m, HOVER_MS);
+            on_logo = md && cx - m->x < md->x + md->w;
         }
+        /* Only on arrival: the pointer must leave the logo before it can open the menu again. */
+        hover_polls = on_logo ? MIN(hover_polls + 1, HOVER_POLLS + 1) : 0;
+        if (hover_polls == HOVER_POLLS) show_on(m);
         was_in_bar = in_bar;
     }
     if (n) json_node_unref(n);
-
-    if (gtk_widget_get_visible(win) && now >= visible_until) hide();
     return G_SOURCE_CONTINUE;
 }
 
@@ -391,10 +425,12 @@ static gboolean draw_banner(GtkWidget *w, cairo_t *cr, gpointer data) {
     return FALSE;
 }
 
-static GtkWidget *make_button(const char *text, const char *cmd) {
+static GtkWidget *add_button(GtkWidget *grid, int col, int row, const char *text, GCallback cb, const char *cmd) {
     GtkWidget *b = gtk_button_new_with_label(text);
-    gtk_widget_set_can_focus(b, FALSE);
-    g_signal_connect(b, "clicked", G_CALLBACK(on_button), (gpointer)cmd);
+    gtk_widget_add_events(b, GDK_POINTER_MOTION_MASK);
+    g_signal_connect(b, "clicked", cb, (gpointer)cmd);
+    g_signal_connect(b, "motion-notify-event", G_CALLBACK(on_motion), NULL);
+    gtk_grid_attach(GTK_GRID(grid), b, col, row, 1, 1);
     return b;
 }
 
@@ -416,11 +452,13 @@ int main(int argc, char **argv) {
     gtk_layer_init_for_window(GTK_WINDOW(win));
     gtk_layer_set_namespace(GTK_WINDOW(win), "arch-osd");
     gtk_layer_set_layer(GTK_WINDOW(win), GTK_LAYER_SHELL_LAYER_OVERLAY);
-    gtk_layer_set_keyboard_mode(GTK_WINDOW(win), GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
+    gtk_layer_set_keyboard_mode(GTK_WINDOW(win), GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE);
     gtk_layer_set_exclusive_zone(GTK_WINDOW(win), 0);
-    gtk_layer_set_anchor(GTK_WINDOW(win), GTK_LAYER_SHELL_EDGE_TOP, TRUE);
-    gtk_layer_set_anchor(GTK_WINDOW(win), GTK_LAYER_SHELL_EDGE_LEFT, TRUE);
-    gtk_layer_set_margin(GTK_WINDOW(win), GTK_LAYER_SHELL_EDGE_TOP, GAP_BELOW);
+    for (int e = 0; e < GTK_LAYER_SHELL_EDGE_ENTRY_NUMBER; e++)
+        gtk_layer_set_anchor(GTK_WINDOW(win), e, TRUE);
+    gtk_widget_add_events(win, GDK_BUTTON_PRESS_MASK);
+    g_signal_connect(win, "key-press-event", G_CALLBACK(on_key), NULL);
+    g_signal_connect(win, "button-press-event", G_CALLBACK(on_click), NULL);
     gtk_widget_set_app_paintable(win, TRUE);
     GdkVisual *rgba = gdk_screen_get_rgba_visual(gtk_widget_get_screen(win));
     if (rgba) gtk_widget_set_visual(win, rgba);
@@ -429,19 +467,27 @@ int main(int argc, char **argv) {
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(), GTK_STYLE_PROVIDER(css),
                                               GTK_STYLE_PROVIDER_PRIORITY_USER);
 
-    box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 16);
+    box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 20);
+    gtk_widget_set_halign(box, GTK_ALIGN_CENTER);
+    gtk_widget_set_valign(box, GTK_ALIGN_CENTER);
     gtk_widget_set_name(box, "osd");
     GtkWidget *banner = gtk_drawing_area_new();
     gtk_widget_set_size_request(banner, BANNER_COLS * CELL_W, BANNER_ROWS * CELL_H);
     gtk_widget_set_halign(banner, GTK_ALIGN_CENTER);
     g_signal_connect(banner, "draw", G_CALLBACK(draw_banner), NULL);
     gtk_widget_set_name(banner, "banner");
-    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
-    gtk_box_set_homogeneous(GTK_BOX(row), TRUE);
-    gtk_box_pack_start(GTK_BOX(row), make_button(POWER_ICON " Power Off", POWEROFF_CMD), TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(row), make_button(REBOOT_ICON " Reboot", REBOOT_CMD), TRUE, TRUE, 0);
+    GtkWidget *grid = gtk_grid_new();
+    gtk_grid_set_row_spacing(GTK_GRID(grid), 12);
+    gtk_grid_set_column_spacing(GTK_GRID(grid), 12);
+    gtk_grid_set_column_homogeneous(GTK_GRID(grid), TRUE);
+    first_button = add_button(grid, 0, 0, APPS_ICON " Apps", G_CALLBACK(on_apps), NULL);
+    add_button(grid, 1, 0, THEMES_ICON " Themes", G_CALLBACK(on_button), THEMES_CMD);
+    add_button(grid, 0, 1, WALLS_ICON " Wallpapers", G_CALLBACK(on_button), WALLPAPERS_CMD);
+    add_button(grid, 1, 1, KEYS_ICON " Keybinds", G_CALLBACK(on_keybinds), NULL);
+    add_button(grid, 0, 2, POWER_ICON " Power Off", G_CALLBACK(on_button), POWEROFF_CMD);
+    add_button(grid, 1, 2, REBOOT_ICON " Reboot", G_CALLBACK(on_button), REBOOT_CMD);
     gtk_box_pack_start(GTK_BOX(box), banner, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(box), row, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 0);
 
     gtk_container_add(GTK_CONTAINER(win), box);
     load_theme();
