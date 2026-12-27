@@ -11,8 +11,6 @@ Its jenk but its my jenk
 
 <img width="1100" alt="Welcome screen, switching from Dracula to Tokyo Night to Gruvbox, and changing the dock icons" src="screenshots/demo.gif" />
 
-Dracula, then Tokyo Night and Gruvbox with the theme switcher (`SUPER + O`), then Gruvbox dock icons (`SUPER + I`).
-
 ### Welcome screen
 
 Shows up the first time you log in after installing, and explains the keybinds, the theme switchers and how to set up your own prompt with `p10k configure`. Once you close it, it stays closed. Run `pyohmine-welcome` in a terminal to see it again.
