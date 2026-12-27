@@ -27,6 +27,10 @@ waybar &
 # Main menu: apps, themes, wallpapers, keybinds, power (hover waybar's logo / SUPER+X; ~/.local/src/arch-osd)
 ~/.local/bin/arch-osd &
 
+# Welcome to pyohmine! intro, only until it has been closed once (~/.local/src/pyohmine-welcome;
+# show it again: pyohmine-welcome)
+~/.local/bin/pyohmine-welcome --first-run &
+
 # Idle daemon (retries if it exits early at login; output logged to ~/.cache/hypridle.log)
 # NOTE: hypridle must be backgrounded here (setsid -f), otherwise this loop blocks on its
 # lifetime instead of sleeping 5s between checks — which meant it kept respawning hypridle

@@ -21,7 +21,7 @@ BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 # configs/scripts: playerctl (waybar/hypr media keys), wpctl (volume keys), brightnessctl
 # (brightness keys), curl (weather), python (pokefetch, rofi-name-popup, claude-usage,
 # visualizer-menu, dock-menu), rsync
-# (this script), gtk-layer-shell (built into rofi-name-label, volume-osd, claude-osd, clock-osd and arch-osd below),
+# (this script), gtk-layer-shell (built into rofi-name-label, volume-osd, claude-osd, clock-osd, arch-osd and pyohmine-welcome below),
 # libpulse, json-glib and at-spi2-core (volume-osd / claude-osd: volume events, Hyprland socket
 # replies, waybar's module position), virt-viewer and openssh (theme-scripts/vm: opens Proxmox VMs).
 EXTRA_PKGS=(playerctl wireplumber brightnessctl curl python rsync gtk-layer-shell
@@ -194,7 +194,8 @@ install_dotfiles() {
   #                    hypr/autostart)
   #   arch-osd         main menu: apps, themes, wallpapers, keybinds, power (hover waybar's logo / SUPER+X;
   #                    started by hypr/autostart)
-  msg "Building rofi-name-label, volume-osd, claude-osd, clock-osd and arch-osd into ~/.local/bin"
+  #   pyohmine-welcome intro shown at login until it has been closed once (started by hypr/autostart)
+  msg "Building rofi-name-label, volume-osd, claude-osd, clock-osd, arch-osd and pyohmine-welcome into ~/.local/bin"
   place "$DOTS/src/" "$HOME/.local/src/" src
   local -A build_libs=(
     [rofi-name-label]="gtk-layer-shell-0 gtk+-3.0"
@@ -202,9 +203,10 @@ install_dotfiles() {
     [claude-osd]="gtk-layer-shell-0 gtk+-3.0 atspi-2 json-glib-1.0"
     [clock-osd]="gtk-layer-shell-0 gtk+-3.0 atspi-2 json-glib-1.0"
     [arch-osd]="gtk-layer-shell-0 gtk+-3.0 atspi-2 json-glib-1.0"
+    [pyohmine-welcome]="gtk-layer-shell-0 gtk+-3.0"
   )
   local prog
-  for prog in rofi-name-label volume-osd claude-osd clock-osd arch-osd; do
+  for prog in rofi-name-label volume-osd claude-osd clock-osd arch-osd pyohmine-welcome; do
     # shellcheck disable=SC2086
     if command -v gcc >/dev/null && pkg-config --exists ${build_libs[$prog]}; then
       gcc -O2 "$HOME/.local/src/$prog/$prog.c" -o "$HOME/.local/bin/$prog" -lm \
@@ -398,6 +400,7 @@ elif (( do_monitors )); then
 fi
 
 msg "Done. Reboot, log in through sddm, and pick a theme with SUPER+O (p10k) or ALT+SPACE (starship)."
+echo "     A welcome screen explains the keybinds at first login (show it again: pyohmine-welcome)."
 echo "     SUPER+SPACE switches wallpaper, SUPER+/ lists all keybinds."
 echo "     SUPER+Q closes a window, SUPER+PAGE UP/DOWN goes to the previous/next workspace."
 echo "     SUPER+A opens the desktop visualizer's settings, SUPER+I the dock's."
