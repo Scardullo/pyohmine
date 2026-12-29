@@ -1,4 +1,14 @@
-Its jenk but its my jenk
+## Installation
+
+Run the following as `$USER` (your normal user, not root):
+
+```bash
+git clone https://github.com/Scardullo/pyohmine
+cd pyohmine/dotfiles
+./install.sh
+```
+
+---
 
 ## Hyprland dotfiles
 
