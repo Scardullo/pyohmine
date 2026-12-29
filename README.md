@@ -1,12 +1,5 @@
 Its jenk but its my jenk
 
-## pyohmine ninjas (pygame)
-<p align="center">
-  <img src="pygame/pyohmine_ninjas/demo.gif" alt="pyohmine ninjas demo">
-</p>
-
----
-
 ## Hyprland dotfiles
 
 <img width="1100" alt="Welcome screen, switching from Dracula to Tokyo Night to Gruvbox, and changing the dock icons" src="screenshots/demo.gif" />
@@ -26,3 +19,10 @@ Press `SUPER + X` or hover the Arch logo in the bar. It has buttons for apps, th
 <img width="1100" alt="Main menu" src="screenshots/main-menu.png" />
 
 Both follow the colors of the current theme.
+
+---
+
+## pyohmine ninjas (pygame)
+<p align="center">
+  <img src="pygame/pyohmine_ninjas/demo.gif" alt="pyohmine ninjas demo">
+</p>
