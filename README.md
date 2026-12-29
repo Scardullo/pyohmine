@@ -1,5 +1,7 @@
 ## Installation
 
+> Only works on Arch Linux.
+
 Run the following as `$USER` (your normal user, not root):
 
 ```bash
