@@ -264,23 +264,27 @@ static void load_data(void) {
     gtk_label_set_text(GTK_LABEL(plan_lbl), plan_up);
 
     JsonArray *arr = (o && json_object_has_member(o, "rows")) ? json_object_get_array_member(o, "rows") : NULL;
+    const char *err = str(o, "error");
     int n = arr ? MIN((int)json_array_get_length(arr), MAX_ROWS) : 0;
     for (int i = 0; i < MAX_ROWS; i++) {
         Row *r = &rows[i];
         if (i >= n) { gtk_widget_hide(r->box); continue; }
         JsonObject *ro = json_array_get_object_element(arr, i);
         double pct = num(ro, "percent");
-        r->frac = CLAMP(pct / 100.0, 0, 1);
+        gint64 resets_at = (gint64)num(ro, "resets_at");
+        /* Same rules as the bar (claude-usage): "--" once the window has reset, since its
+         * percentage no longer applies; "5%?" when the latest fetch failed. */
+        gboolean over = resets_at > 0 && resets_at <= now;
+        r->frac = over ? 0 : CLAMP(pct / 100.0, 0, 1);
         gtk_label_set_text(GTK_LABEL(r->label), str(ro, "label"));
-        g_autofree char *ps = g_strdup_printf("%.0f%%", pct);
+        g_autofree char *ps = over ? g_strdup("--") : g_strdup_printf("%.0f%%%s", pct, err[0] ? "?" : "");
         gtk_label_set_text(GTK_LABEL(r->pct), ps);
-        g_autofree char *rs = reset_text((gint64)num(ro, "resets_at"), now);
+        g_autofree char *rs = over ? g_strdup("Has reset since the last update") : reset_text(resets_at, now);
         gtk_label_set_text(GTK_LABEL(r->reset), rs);
         gtk_widget_show_all(r->box);
         gtk_widget_queue_draw(r->bar);
     }
 
-    const char *err = str(o, "error");
     gint64 ok_at = (gint64)num(o, "ok_at");
     g_autofree char *foot = NULL;
     if (!o) foot = g_strdup("Loading…");

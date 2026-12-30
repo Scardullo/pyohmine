@@ -165,8 +165,14 @@ def main():
         print(json.dumps({"text": f"<span font_family='{ICON_FONT}' rise='{ICON_RISE}'>{ICON}</span> --", "class": "normal", "tooltip": d.get("error", "")}))
         return
     pct = rows[0]["percent"]
+    if 0 < rows[0].get("resets_at", 0) <= time.time():
+        text = "--"         # that session is over, so its percentage no longer applies
+    elif d.get("error"):
+        text = f"{pct}%?"   # last good number; the latest fetch failed
+    else:
+        text = f"{pct}%"
     icon = f"<span font_family='{ICON_FONT}' rise='{ICON_RISE}'>{ICON}</span>"
-    print(json.dumps({"text": f"{icon} {pct}%", "class": "normal", "percentage": pct, "tooltip": ""}))
+    print(json.dumps({"text": f"{icon} {text}", "class": "normal", "percentage": pct, "tooltip": ""}))
 
 
 if __name__ == "__main__":
