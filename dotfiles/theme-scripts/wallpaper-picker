@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Slanted-card wallpaper picker (~/.config/quickshell/wallpaper-picker).
 
-Lists ~/Pictures/wallpaper, opens the picker and makes any missing thumbnails.
+Lists ~/Pictures/wallpaper (not its subfolders), opens the picker and makes any missing thumbnails.
 Running it again while it is open closes it. Picking one runs `wallpp`,
 which sets it on every monitor.
   wallpaper-picker            open / close
@@ -27,7 +27,7 @@ def scan():
     except (OSError, ValueError):
         old = {}
     new, walls, seen = {}, [], {}
-    for p in sorted(WALLS.rglob("*")):
+    for p in sorted(WALLS.iterdir()):
         if p.suffix.lower() not in EXTS or p.name.lower() == "preview.webp" or not p.is_file():
             continue
         st, key = p.stat(), str(p)
