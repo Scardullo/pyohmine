@@ -54,7 +54,7 @@
 #define REBOOT_CMD "systemctl reboot"
 #endif
 
-#define THEMES_CMD     "~/.local/bin/theme-switcher"
+#define THEMES_CMD     "~/.local/bin/theme-picker"
 #define WALLPAPERS_CMD "~/.local/bin/wallpaper-picker"
 /* Used only if the bind can't be found in hyprland.lua. */
 #define APPS_FALLBACK  "~/.local/bin/rofi-slide top -show drun"
