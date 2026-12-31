@@ -77,7 +77,6 @@ local terminal = "kitty"
 
 local fileManager = "thunar"
 
-local menu = "hyprlauncher"
 
 --################
 
@@ -336,7 +335,6 @@ hl.bind(mainMod .. " + " .. "E", hl.dsp.exec_cmd("thunar"))
 
 hl.bind(mainMod .. " + " .. "V", hl.dsp.window.float())
 
-hl.bind(mainMod .. " + " .. "R", hl.dsp.exec_cmd("hyprlauncher"))
 
 hl.bind(mainMod .. " + " .. "P", hl.dsp.window.pseudo())
 
@@ -490,7 +488,7 @@ hl.bind(mainMod .. " + " .. "PRINT", hl.dsp.exec_cmd("grim -o DP-1 ~/Pictures/Sc
 
 -- keybind cheatsheet
 
-hl.bind(mainMod .. " + " .. "slash", hl.dsp.exec_cmd("~/.config/hypr/scripts/purple-daze.sh"))
+hl.bind(mainMod .. " + " .. "slash", hl.dsp.exec_cmd("~/.local/bin/pyohmine-keybinds"))
 
 --#############################
 

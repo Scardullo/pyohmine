@@ -30,7 +30,11 @@ Press `SUPER + X` or hover the Arch logo in the bar. It has buttons for apps, th
 
 <img width="1100" alt="Main menu" src="screenshots/main-menu.png" />
 
-Both follow the colors of the current theme.
+### Keybind cheatsheet
+
+Press `SUPER + /` to see every keybind, and again to close it.
+
+All three follow the colors of the current theme.
 
 ---
 

@@ -21,7 +21,7 @@ BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 # configs/scripts: playerctl (waybar/hypr media keys), wpctl (volume keys), brightnessctl
 # (brightness keys), curl (weather), python (pokefetch, rofi-name-popup, claude-usage,
 # visualizer-menu, dock-menu), rsync
-# (this script), gtk-layer-shell (built into rofi-name-label, volume-osd, claude-osd, clock-osd, arch-osd and pyohmine-welcome below),
+# (this script), gtk-layer-shell (built into rofi-name-label, volume-osd, claude-osd, clock-osd, arch-osd, pyohmine-welcome and pyohmine-keybinds below),
 # libpulse, json-glib and at-spi2-core (volume-osd / claude-osd: volume events, Hyprland socket
 # replies, waybar's module position), virt-viewer and openssh (theme-scripts/vm: opens Proxmox VMs).
 EXTRA_PKGS=(playerctl wireplumber brightnessctl curl python rsync gtk-layer-shell
@@ -198,7 +198,8 @@ install_dotfiles() {
   #   arch-osd         main menu: apps, themes, wallpapers, keybinds, power (hover waybar's logo / SUPER+X;
   #                    started by hypr/autostart)
   #   pyohmine-welcome intro shown at login until it has been closed once (started by hypr/autostart)
-  msg "Building rofi-name-label, volume-osd, claude-osd, clock-osd, arch-osd and pyohmine-welcome into ~/.local/bin"
+  #   pyohmine-keybinds  every keybind on one card (SUPER+/)
+  msg "Building rofi-name-label, volume-osd, claude-osd, clock-osd, arch-osd, pyohmine-welcome and pyohmine-keybinds into ~/.local/bin"
   place "$DOTS/src/" "$HOME/.local/src/" src
   local -A build_libs=(
     [rofi-name-label]="gtk-layer-shell-0 gtk+-3.0"
@@ -207,9 +208,10 @@ install_dotfiles() {
     [clock-osd]="gtk-layer-shell-0 gtk+-3.0 atspi-2 json-glib-1.0"
     [arch-osd]="gtk-layer-shell-0 gtk+-3.0 atspi-2 json-glib-1.0"
     [pyohmine-welcome]="gtk-layer-shell-0 gtk+-3.0"
+    [pyohmine-keybinds]="gtk-layer-shell-0 gtk+-3.0"
   )
   local prog
-  for prog in rofi-name-label volume-osd claude-osd clock-osd arch-osd pyohmine-welcome; do
+  for prog in rofi-name-label volume-osd claude-osd clock-osd arch-osd pyohmine-welcome pyohmine-keybinds; do
     # shellcheck disable=SC2086
     if command -v gcc >/dev/null && pkg-config --exists ${build_libs[$prog]}; then
       gcc -O2 "$HOME/.local/src/$prog/$prog.c" -o "$HOME/.local/bin/$prog" -lm \
