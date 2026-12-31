@@ -7,7 +7,7 @@ echo "$(basename "$0")" > "$HOME/.local/state/current-theme"
 wallpp "/home/anthony/Pictures/wallpaper/gh0stzk/emilia/wall-11.webp"
 
 cp ~/.config/kitty/jan ~/.config/kitty/kitty.conf
-cp ~/.config/fastfetch/ryoku/arch-ascii.jsonc ~/.config/fastfetch/config.jsonc
+cp ~/.config/fastfetch/ryoku/arch-slant.jsonc ~/.config/fastfetch/config.jsonc
 cp ~/Documents/zshrc/p10k ~/.zshrc
 cp ~/.config/hypr/jan.lua ~/.config/hypr/hyprland.lua
 hyprctl reload >/dev/null 2>&1 || true

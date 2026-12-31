@@ -1,0 +1,106 @@
+// Slant Banner - "Arch" in the figlet Slant font in terminal blue (color4), keys and values in the terminal foreground,
+// key icons colored per section: system green, shell & desktop magenta, hardware yellow
+// Ported for Ryoku from awesome-fastfetch-collection (configs/kuruma-config/host.jsonc), MIT.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "none"
+  },
+  "display": {
+    "separator": " ",
+    "color": {
+      "keys": "default",
+      "output": "default"
+    },
+    "percent": {
+      "color": {
+        "green": "default",
+        "yellow": "default",
+        "red": "default"
+      }
+    }
+  },
+  "modules": [
+    {
+      "type": "custom",
+      "key": "{#34}\n     ___              __\n    /   |  __________/ /_\n   / /| | / ___/ ___/ __ \\\n  / ___ |/ /  / /__/ / / /\n /_/  |_/_/   \\___/_/ /_/\n"
+    },
+    // System
+    {
+      "type": "os",
+      "key": " {#32}{icon}{#39} OS      "
+    },
+    {
+      "type": "kernel",
+      "key": " {#32}\udb81\udc8b{#39} Kernel  "
+    },
+    {
+      "type": "packages",
+      "key": " {#32}\udb80\udfd6{#39} Packages"
+    },
+    {
+      "type": "uptime",
+      "key": " {#32}\udb80\udd50{#39} Uptime  "
+    },
+    "break",
+    // Shell & desktop
+    {
+      "type": "shell",
+      "key": " {#35}\uf489{#39} Shell   "
+    },
+    {
+      "type": "terminal",
+      "key": " {#35}\uf120{#39} Terminal"
+    },
+    {
+      "type": "wm",
+      "key": " {#35}\uf488{#39} DE/WM   "
+    },
+    {
+      "type": "lm",
+      "key": " {#35}\udb82\udde8{#39} Login   "
+    },
+    {
+      "type": "wmtheme",
+      "key": " {#35}\udb80\ude7c{#39} Theme   "
+    },
+    {
+      "type": "icons",
+      "key": " {#35}\udb80\udc3b{#39} Icons   "
+    },
+    {
+      "type": "wallpaper",
+      "key": " {#35}\udb83\ude09{#39} Paper   "
+    },
+    "break",
+    // Hardware
+    {
+      "type": "host",
+      "key": " {#33}\udb80\udf22{#39} Host    "
+    },
+    {
+      "type": "cpu",
+      "key": " {#33}\udb83\udee0{#39} CPU     "
+    },
+    {
+      "type": "gpu",
+      "key": " {#33}\udb80\udf5b{#39} GPU     "
+    },
+    {
+      "type": "disk",
+      "key": " {#33}\udb80\udeca{#39} Disk    "
+    },
+    {
+      "type": "memory",
+      "key": " {#33}\udb81\udc6d{#39} Memory  "
+    },
+    {
+      "type": "swap",
+      "key": " {#33}\udb81\udce1{#39} Swap    "
+    },
+    {
+      "type": "display",
+      "key": " {#33}\udb80\udf79{#39} Display "
+    }
+  ]
+}

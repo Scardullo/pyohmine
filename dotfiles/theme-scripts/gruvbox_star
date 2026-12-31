@@ -8,7 +8,7 @@ wallp1 "/home/anthony/Pictures/wallpaper/Cartoon.png"
 wallp2 "/home/anthony/Pictures/wallpaper/firefox.png"
 
 cp ~/.config/kitty/gruvbox ~/.config/kitty/kitty.conf
-cp ~/.config/fastfetch/ryoku/arch-ascii.jsonc ~/.config/fastfetch/config.jsonc
+cp ~/.config/fastfetch/ryoku/arch-slant.jsonc ~/.config/fastfetch/config.jsonc
 cp ~/Documents/starship/gruvbox_arch.toml ~/.config/starship.toml
 cp ~/Documents/zshrc/starship ~/.zshrc
 cp ~/.config/hypr/gruvbox.lua ~/.config/hypr/hyprland.lua

@@ -7,7 +7,7 @@ echo "$(basename "$0")" > "$HOME/.local/state/current-theme"
 wallpp "/home/anthony/Pictures/wallpaper/nordy.webp"
 
 cp ~/.config/kitty/melissa ~/.config/kitty/kitty.conf
-cp ~/.config/fastfetch/ryoku/arch-ascii.jsonc ~/.config/fastfetch/config.jsonc
+cp ~/.config/fastfetch/ryoku/arch-slant.jsonc ~/.config/fastfetch/config.jsonc
 cp ~/Documents/starship/melissa.toml ~/.config/starship.toml
 cp ~/Documents/zshrc/starship ~/.zshrc
 cp ~/.config/hypr/melissa.lua ~/.config/hypr/hyprland.lua

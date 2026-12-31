@@ -1,4 +1,4 @@
-// Block Banner - ARCH banner in terminal blue (color4), keys and values in the terminal foreground,
+// Slant Banner - "Arch" in the figlet Slant font in terminal blue (color4), keys and values in the terminal foreground,
 // key icons colored per section: system green, shell & desktop magenta, hardware yellow
 // Ported for Ryoku from awesome-fastfetch-collection (configs/kuruma-config/host.jsonc), MIT.
 {
@@ -23,7 +23,7 @@
   "modules": [
     {
       "type": "custom",
-      "key": "{#34}\n  █████╗ ██████╗  ██████╗██╗  ██╗\n ██╔══██╗██╔══██╗██╔════╝██║  ██║\n ███████║██████╔╝██║     ███████║\n ██╔══██║██╔══██╗██║     ██╔══██║\n ██║  ██║██║  ██║╚██████╗██║  ██║\n ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝\n"
+      "key": "{#34}\n     ___              __\n    /   |  __________/ /_\n   / /| | / ___/ ___/ __ \\\n  / ___ |/ /  / /__/ / / /\n /_/  |_/_/   \\___/_/ /_/\n"
     },
     // System
     {
