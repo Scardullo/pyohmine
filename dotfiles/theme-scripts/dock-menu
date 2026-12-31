@@ -133,7 +133,7 @@ def show_sub(cfg, k, at=None):
         items = [(f"{v:g}", v, v == cur, "") for v in sorted(set(vals) | {cur})]
         msg = f"Pick one, or type any number from {lo:g} to {hi:g}"
     elif k == "iconTheme":
-        msg = "Only the dock changes. Type to search"
+        msg = "Only the dock changes, until the next theme switch. Type to search"
         items = [(n, d, d == cfg[k], s) for d, n, s in icon_themes()]
     elif k == "pinned":
         msg = "Enter pins or unpins. Type to search"

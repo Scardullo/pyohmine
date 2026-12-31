@@ -16,3 +16,4 @@ hyprctl reload >/dev/null 2>&1 || true
 cp ~/.config/waybar/themes/jan_style.css ~/.config/waybar/style.css
 pkill waybar || true; sleep 0.3; waybar >/dev/null 2>&1 &
 disown
+~/.local/bin/dock match-rofi >>/tmp/theme-switcher.log 2>&1 || true  # dock icons = this theme's rofi icons

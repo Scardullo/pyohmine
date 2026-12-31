@@ -11,12 +11,27 @@ stop() {
   qs kill -c dock >/dev/null 2>&1
   for _ in {1..20}; do running || return 0; sleep 0.1; done
 }
+# Use the same icon theme as the active theme's rofi launcher (SUPER + D). Theme scripts call this.
+match_rofi() {
+  local rasi icons was=off
+  rasi=$(sed -nE 's/^hl\.bind\("SUPER \+ D".* -theme ([^ "]+\.rasi).*/\1/p' "$HOME/.config/hypr/hyprland.lua" | tail -n1)
+  rasi="${rasi/#\~/$HOME}"
+  [ -f "$rasi" ] || { echo "dock: no rofi theme found for SUPER + D" >&2; return 1; }
+  icons=$(sed -nE 's/^[[:space:]]*icon-theme:[[:space:]]*"([^"]+)".*/\1/p' "$rasi" | head -n1)
+  [ -n "$icons" ] || { echo "dock: no icon-theme in $rasi" >&2; return 1; }
+  grep -qF "\"iconTheme\": \"$icons\"" "$CFG" && return 0
+  running && was=on
+  sed -i -E "s|(\"iconTheme\": *\")[^\"]*|\1$icons|" "$CFG"
+  # Qt only reads its icon theme at startup
+  if [ "$was" = on ]; then stop; start; fi
+}
 case "$1" in
   start) start ;;
   stop) stop ;;
   restart) stop; start ;;
   toggle) if running; then stop; else start; fi ;;
+  match-rofi) match_rofi ;;
   peek) qs ipc -c dock call dock peek ;;
   status) running && echo on || echo off ;;
-  *) echo "usage: dock start|stop|restart|toggle|peek|status   (settings: SUPER + I)" ;;
+  *) echo "usage: dock start|stop|restart|toggle|peek|status|match-rofi   (settings: SUPER + I)" ;;
 esac

@@ -169,11 +169,6 @@ install_dotfiles() {
   # Wallpaper picker (SUPER+SPACE and the main menu): config/quickshell/wallpaper-picker and
   # theme-scripts/wallpaper-picker, placed above too. It makes its thumbnails with imagemagick.
   command -v magick >/dev/null || warn "magick is missing (imagemagick): the wallpaper picker needs it for thumbnails"
-  # The dock's icon theme is set in its config.json (Gruvbox-Plus-Dark by default).
-  local icons
-  icons="$(sed -nE 's/.*"iconTheme": *"([^"]*)".*/\1/p' "$HOME/.config/quickshell/dock/config.json")"
-  [[ -d /usr/share/icons/$icons || -d $HOME/.local/share/icons/$icons || -d $HOME/.icons/$icons ]] \
-    || warn "icon theme $icons isn't installed: pick another for the dock with SUPER+I"
 
   # Older setups put the per-theme scripts in /usr/local/bin too. Those stale copies shadow
   # the current ones in ~/.local/bin wherever /usr/local/bin comes first in PATH, so remove them.
@@ -228,7 +223,7 @@ install_dotfiles() {
   fc-cache -f "$HOME/.local/share/fonts" >/dev/null
 
   # Icon themes generated from installed ones (source: config/rofi/recolor-gruvbox.sh).
-  # Each is Gruvbox-Plus-Dark's small icons recolored to one theme's colors, used by that rofi theme:
+  # Each is Gruvbox-Plus-Dark's small icons recolored to one theme's colors, used by that rofi theme and the dock:
   #   Gruvbox-Plus-CRT     hacker_crt green (rofi/themes/hacker_crt.rasi)
   #   Gruvbox-Plus-Nord    Nord frost blue  (rofi/themes/nord.rasi)
   #   Gruvbox-Plus-Isabel  isabel blue      (rofi/themes/isabel.rasi)
@@ -244,6 +239,15 @@ install_dotfiles() {
   else
     warn "Gruvbox-Plus-Dark isn't installed (gruvbox-plus-icon-theme): skipping Gruvbox-Plus-CRT, -Nord, -Isabel and -Daniela"
   fi
+
+  # The dock uses the icon theme of the active theme's rofi launcher (SUPER+D). Every theme script
+  # updates it on a switch; set it here for the theme just installed. Must come after the generated
+  # icon themes above.
+  "$HOME/.local/bin/dock" match-rofi || warn "couldn't match the dock's icons to the rofi theme"
+  local icons
+  icons="$(sed -nE 's/.*"iconTheme": *"([^"]*)".*/\1/p' "$HOME/.config/quickshell/dock/config.json")"
+  [[ -d /usr/share/icons/$icons || -d $HOME/.local/share/icons/$icons || -d $HOME/.icons/$icons ]] \
+    || warn "icon theme $icons isn't installed: pick another for the dock with SUPER+I"
 
   msg "Installing wallpapers to ~/Pictures/wallpaper"
   place "$DOTS/wallpaper/" "$HOME/Pictures/wallpaper/" wallpaper
