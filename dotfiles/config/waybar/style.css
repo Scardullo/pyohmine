@@ -6,15 +6,15 @@
 }
 
 window#waybar {
-    background: #1e1e2e;
-    color: #7a91f7;
+    background: #161616;
+    color: #33b1ff;
 }
 
 /* Arch Logo */
 
 #custom-logo {
-    background: #1e1e2e;
-    color: #7a91f7;
+    background: transparent;
+    color: #33b1ff;
     margin: 3px 3px 3px 6px;
     padding: 0 10px;
     border-radius: 10px;
@@ -29,7 +29,7 @@ window#waybar {
 
 #workspaces button {
     background: transparent;
-    color: #7a91f7;
+    color: #33b1ff;
     margin: 0 2px;
     padding: 0 10px;
     border-radius: 8px;
@@ -37,13 +37,13 @@ window#waybar {
 }
 
 #workspaces button.active {
-    background: #7a91f7;
-    color: #1e1e2e;
+    background: #33b1ff;
+    color: #161616;
 }
 
 #workspaces button:hover {
-    background: #313244;
-    color: #7a91f7;
+    background: #393939;
+    color: #33b1ff;
 }
 
 /* Modules */
@@ -56,19 +56,21 @@ window#waybar {
 #pulseaudio,
 #tray {
     background: transparent;
-    color: #7a91f7;
+    color: #33b1ff;
     margin: 3px 3px;
     padding: 0 10px;
     border-radius: 10px;
 }
+
+/* Right spacing */
 
 #tray {
     margin-right: 6px;
 }
 
 #cpu {
-    background: #1e1e2e;
-    color: #7a91f7;
+    background: #161616;
+    color: #33b1ff;
     font-weight: bold;
     border-radius: 0px;
 }
@@ -76,8 +78,8 @@ window#waybar {
 /* MEMORY */
 
 #memory {
-    background: #1e1e2e;
-    color: #7a91f7;
+    background: #161616;
+    color: #33b1ff;
     font-weight: bold;
     border-radius: 0px;
 }
@@ -85,8 +87,8 @@ window#waybar {
 /* VOLUME */
 
 #pulseaudio {
-    background: #1e1e2e;
-    color: #7a91f7;
+    background: #161616;
+    color: #33b1ff;
     font-weight: bold;
     border-radius: 0px;
 }
@@ -106,12 +108,14 @@ window#waybar {
     font-weight: bold;
 }
 
+/* Tooltip */
+
 tooltip {
-    background: #1e1e2e;
-    border: 2px solid #313244;
+    background: #161616;
+    border: 2px solid #393939;
     border-radius: 10px;
 }
 
 tooltip label {
-    color: #7a91f7;
+    color: #33b1ff;
 }
