@@ -14,7 +14,7 @@ cd pyohmine/dotfiles
 
 ## Hyprland dotfiles
 
-<img width="1100" alt="Welcome screen, switching from Dracula to Tokyo Night to Gruvbox, and changing the dock icons" src="screenshots/demo.gif" />
+<img width="1100" alt="Welcome screen, switching from Catppuccin to Tokyo Night to Gruvbox, and changing the dock icons to candy-icons and Gruvbox Plus Dark, with the audio visualizer running" src="screenshots/demo.gif" />
 
 ### Welcome screen
 
