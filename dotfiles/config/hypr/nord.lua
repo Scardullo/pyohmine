@@ -288,7 +288,7 @@ hl.bind("SUPER + T",       hl.dsp.exec_cmd("pkill -USR1 -x clock-osd"))    -- Da
 hl.bind("SUPER + X",       hl.dsp.exec_cmd("pkill -USR1 -x arch-osd"))     -- Main menu
 hl.bind("SUPER + A",       hl.dsp.exec_cmd("~/.local/bin/visualizer-menu"))      -- Visualizer settings
 hl.bind("SUPER + I",       hl.dsp.exec_cmd("~/.local/bin/dock-menu"))            -- Dock settings
-hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("~/.local/bin/wallpaper-switcher"))
+hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("~/.local/bin/wallpaper-picker"))
 
 -- SUPER + Page Up/Down: previous/next workspace on the main monitor, empty ones included
 -- (1 -> 3 -> 4 ... 10). "r" skips workspaces pinned to another monitor, so it never lands on 2.

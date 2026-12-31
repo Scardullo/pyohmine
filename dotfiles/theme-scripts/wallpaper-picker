@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Slanted-card wallpaper picker (~/.config/quickshell/wallpaper-picker).
+
+Lists ~/Pictures/wallpaper, opens the picker and makes any missing thumbnails.
+Running it again while it is open closes it. Picking one runs `wallpp`,
+which sets it on every monitor.
+  wallpaper-picker            open / close
+  wallpaper-picker --thumbs   only make the thumbnails
+"""
+import hashlib, json, os, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HOME = Path.home()
+WALLS = HOME / "Pictures/wallpaper"
+CACHE = HOME / ".cache/wallpaper-picker"
+STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "wallpaper"
+RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
+
+
+def scan():
+    """Every wallpaper once: identical files are listed under their first path."""
+    index = CACHE / "index.json"      # path -> [mtime, size, md5], so files are hashed once
+    try:
+        old = json.loads(index.read_text())
+    except (OSError, ValueError):
+        old = {}
+    new, walls, seen = {}, [], {}
+    for p in sorted(WALLS.rglob("*")):
+        if p.suffix.lower() not in EXTS or p.name.lower() == "preview.webp" or not p.is_file():
+            continue
+        st, key = p.stat(), str(p)
+        e = old.get(key)
+        if not e or e[:2] != [st.st_mtime_ns, st.st_size]:
+            e = [st.st_mtime_ns, st.st_size, hashlib.md5(p.read_bytes()).hexdigest()]
+        new[key] = e
+        if e[2] not in seen:
+            seen[e[2]] = len(walls)
+            walls.append({"path": key, "name": p.stem, "thumb": str(CACHE / "thumbs" / f"{e[2]}.jpg")})
+    if new != old:
+        index.write_text(json.dumps(new))
+    return walls, {k: seen[e[2]] for k, e in new.items()}
+
+
+def focused_monitor():
+    try:
+        out = subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True).stdout
+        return next(m["name"] for m in json.loads(out) if m["focused"])
+    except (OSError, ValueError, KeyError, StopIteration):
+        return ""
+
+
+def make_thumb(w):
+    out = Path(w["thumb"])
+    if out.exists():
+        return
+    tmp = out.with_name(f"{out.stem}.{os.getpid()}.tmp")
+    r = subprocess.run(["magick", w["path"] + "[0]", "-resize", "1120x630^", "-gravity", "center",
+                        "-extent", "1120x630", "-quality", "88", f"jpg:{tmp}"], capture_output=True, text=True)
+    if r.returncode == 0:
+        tmp.replace(out)
+    else:
+        tmp.unlink(missing_ok=True)
+        print(f"thumbnail failed: {w['path']}: {r.stderr.strip()}", file=sys.stderr)
+
+
+def main():
+    (CACHE / "thumbs").mkdir(parents=True, exist_ok=True)
+    only_thumbs = "--thumbs" in sys.argv
+    if not only_thumbs:
+        if subprocess.run(["qs", "ipc", "-c", "wallpaper-picker", "call", "picker", "close"],
+                          capture_output=True).returncode == 0:
+            return
+    walls, where = scan()
+    if not only_thumbs:
+        # Opens on the focused monitor, starting from the wallpaper that monitor has (wallp1 and
+        # wallp2 can give each its own).
+        mon = focused_monitor()
+        data = {"walls": walls, "current": 0, "monitor": mon}
+        try:
+            data["current"] = where.get((STATE / mon).read_text().strip(), 0)
+        except (OSError, ValueError):
+            pass
+        c = subprocess.run([HOME / ".local/bin/volume-osd-colors"], capture_output=True, text=True).stdout.split()
+        if len(c) >= 3:
+            data.update(bg=c[0], fg=c[1], accent=c[2])
+        (RUNTIME / "wallpaper-picker.json").write_text(json.dumps(data))
+        subprocess.run(["qs", "-c", "wallpaper-picker", "-d"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    with ThreadPoolExecutor(os.cpu_count() or 2) as pool:
+        list(pool.map(make_thumb, walls))
+
+
+main()

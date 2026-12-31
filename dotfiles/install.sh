@@ -166,6 +166,9 @@ install_dotfiles() {
   for dep in qs cava python3; do
     command -v "$dep" >/dev/null || warn "$dep is missing: the desktop visualizer and dock need it"
   done
+  # Wallpaper picker (SUPER+SPACE and the main menu): config/quickshell/wallpaper-picker and
+  # theme-scripts/wallpaper-picker, placed above too. It makes its thumbnails with imagemagick.
+  command -v magick >/dev/null || warn "magick is missing (imagemagick): the wallpaper picker needs it for thumbnails"
   # The dock's icon theme is set in its config.json (Gruvbox-Plus-Dark by default).
   local icons
   icons="$(sed -nE 's/.*"iconTheme": *"([^"]*)".*/\1/p' "$HOME/.config/quickshell/dock/config.json")"

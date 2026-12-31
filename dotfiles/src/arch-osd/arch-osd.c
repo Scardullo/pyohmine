@@ -55,7 +55,7 @@
 #endif
 
 #define THEMES_CMD     "~/.local/bin/theme-switcher"
-#define WALLPAPERS_CMD "~/.local/bin/wallpaper-switcher"
+#define WALLPAPERS_CMD "~/.local/bin/wallpaper-picker"
 /* Used only if the bind can't be found in hyprland.lua. */
 #define APPS_FALLBACK  "~/.local/bin/rofi-slide top -show drun"
 #define KEYS_FALLBACK  "~/.config/hypr/scripts/keybinds.sh"
