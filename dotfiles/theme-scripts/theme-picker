@@ -13,7 +13,7 @@ HOME = Path.home()
 BIN = HOME / ".local/bin"
 SWITCHER = BIN / "theme-switcher"
 KITTY = HOME / ".config/kitty"
-HIDDEN = {"brenda", "daniela", "emilia", "pamela", "varinka"}      # in theme-switcher, but left out of this picker
+HIDDEN = {"brenda", "daniela", "emilia", "pamela", "varinka", "melissa"}      # in theme-switcher, but left out of this picker
 CURRENT = HOME / ".local/state/current-theme"
 RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
 

@@ -133,7 +133,7 @@ require("lazy").setup({
 -- Colorscheme
 -- ============================================
 require("tokyonight").setup({
-    style = "night",
+    style = "moon",
 })
 
 vim.cmd.colorscheme("tokyonight")
