@@ -317,8 +317,8 @@ hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("code"))
 -- Wrapping it in hl.dsp.window.move() to match the pattern used everywhere else in
 -- this file, keeping the tool's "l"/"r" values since that matches the old single-letter
 -- hyprlang convention. Still unconfirmed against real docs -- test this bind specifically.
-hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ direction = "l" }))
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({ direction = "r" }))
+hl.bind(mainMod .. " + SHIFT + left", hl.dsp.window.move({ direction = "l" }))
+hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.move({ direction = "r" }))
 
 -- toggle fullscreen (old: "fullscreen, 0" -- 0 is the default/full mode, same as calling
 -- fullscreen() with no argument, so this is a safe 1:1 translation)

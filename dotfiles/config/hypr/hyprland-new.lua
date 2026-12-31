@@ -308,8 +308,8 @@ hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("code"))
 -- wrapper) comes from hyprconf2lua's conversion, which did NOT flag it for manual review
 -- -- still worth a real-world test once you're actually on 0.55+, since it's structurally
 -- unlike every other dispatcher call in this file.
-hl.bind(mainMod .. " + SHIFT + H", { direction = "l" })
-hl.bind(mainMod .. " + SHIFT + L", { direction = "r" })
+hl.bind(mainMod .. " + SHIFT + left", { direction = "l" })
+hl.bind(mainMod .. " + SHIFT + right", { direction = "r" })
 
 -- toggle fullscreen (old: "fullscreen, 0" -- 0 is the default/full mode, same as calling
 -- fullscreen() with no argument, so this is a safe 1:1 translation)

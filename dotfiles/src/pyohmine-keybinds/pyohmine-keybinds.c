@@ -170,8 +170,8 @@ static GtkWidget *build_card(void) {
         { "SUPER + P",             "Toggle pseudotile" },
         { "SUPER + J",             "Toggle split direction" },
         { "SUPER + ARROWS",        "Move focus" },
-        { "SUPER + SHIFT + H",     "Move window left" },
-        { "SUPER + SHIFT + L",     "Move window right" },
+        { "SUPER + SHIFT + ←",     "Move window left" },
+        { "SUPER + SHIFT + →",     "Move window right" },
         { "SUPER + LEFT DRAG",     "Move window" },
         { "SUPER + RIGHT DRAG",    "Resize window" },
         { NULL, NULL } };
