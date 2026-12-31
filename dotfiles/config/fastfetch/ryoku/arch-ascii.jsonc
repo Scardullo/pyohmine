@@ -1,4 +1,5 @@
-// Block Banner - everything (ARCH banner, keys, values) in terminal blue (color4)
+// Block Banner - everything (ARCH banner, keys, values) in terminal blue (color4),
+// except the key icons, colored per section: system green, shell & desktop magenta, hardware yellow
 // Ported for Ryoku from awesome-fastfetch-collection (configs/kuruma-config/host.jsonc), MIT.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
@@ -24,85 +25,82 @@
       "type": "custom",
       "key": "{#34}\n  █████╗ ██████╗  ██████╗██╗  ██╗\n ██╔══██╗██╔══██╗██╔════╝██║  ██║\n ███████║██████╔╝██║     ███████║\n ██╔══██║██╔══██╗██║     ██╔══██║\n ██║  ██║██║  ██║╚██████╗██║  ██║\n ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝\n"
     },
-    {
-      "type": "custom",
-      "key": "╭────────────╮"
-    },
+    // System
     {
       "type": "os",
-      "key": "│ {icon} OS       │"
+      "key": " {#32}{icon}{#34} OS      "
     },
     {
       "type": "kernel",
-      "key": "│ \udb81\udc8b Kernel   │"
+      "key": " {#32}\udb81\udc8b{#34} Kernel  "
     },
     {
       "type": "packages",
-      "key": "│ \udb80\udfd6 Packages │"
-    },
-    {
-      "type": "shell",
-      "key": "│ \uf489 Shell    │"
-    },
-    {
-      "type": "wm",
-      "key": "│ \uf488 DE/WM    │"
-    },
-    {
-      "type": "lm",
-      "key": "│ \udb82\udde8 Login    │"
-    },
-    {
-      "type": "wmtheme",
-      "key": "│ \udb80\ude7c Theme    │"
-    },
-    {
-      "type": "icons",
-      "key": "│ \udb80\udc3b Icons    │"
-    },
-    {
-      "type": "terminal",
-      "key": "│ \uf120 Terminal │"
-    },
-    {
-      "type": "wallpaper",
-      "key": "│ \udb83\ude09 Paper    │"
-    },
-    {
-      "type": "host",
-      "key": "│ \udb80\udf22 Host     │"
-    },
-    {
-      "type": "cpu",
-      "key": "│ \udb83\udee0 CPU      │"
-    },
-    {
-      "type": "gpu",
-      "key": "│ \udb80\udf5b GPU      │"
-    },
-    {
-      "type": "disk",
-      "key": "│ \udb80\udeca Disk     │"
-    },
-    {
-      "type": "memory",
-      "key": "│ \udb81\udc6d Memory   │"
-    },
-    {
-      "type": "swap",
-      "key": "│ \udb81\udce1 Swap     │"
+      "key": " {#32}\udb80\udfd6{#34} Packages"
     },
     {
       "type": "uptime",
-      "key": "│ \udb80\udd50 Uptime   │"
+      "key": " {#32}\udb80\udd50{#34} Uptime  "
+    },
+    "break",
+    // Shell & desktop
+    {
+      "type": "shell",
+      "key": " {#35}\uf489{#34} Shell   "
+    },
+    {
+      "type": "terminal",
+      "key": " {#35}\uf120{#34} Terminal"
+    },
+    {
+      "type": "wm",
+      "key": " {#35}\uf488{#34} DE/WM   "
+    },
+    {
+      "type": "lm",
+      "key": " {#35}\udb82\udde8{#34} Login   "
+    },
+    {
+      "type": "wmtheme",
+      "key": " {#35}\udb80\ude7c{#34} Theme   "
+    },
+    {
+      "type": "icons",
+      "key": " {#35}\udb80\udc3b{#34} Icons   "
+    },
+    {
+      "type": "wallpaper",
+      "key": " {#35}\udb83\ude09{#34} Paper   "
+    },
+    "break",
+    // Hardware
+    {
+      "type": "host",
+      "key": " {#33}\udb80\udf22{#34} Host    "
+    },
+    {
+      "type": "cpu",
+      "key": " {#33}\udb83\udee0{#34} CPU     "
+    },
+    {
+      "type": "gpu",
+      "key": " {#33}\udb80\udf5b{#34} GPU     "
+    },
+    {
+      "type": "disk",
+      "key": " {#33}\udb80\udeca{#34} Disk    "
+    },
+    {
+      "type": "memory",
+      "key": " {#33}\udb81\udc6d{#34} Memory  "
+    },
+    {
+      "type": "swap",
+      "key": " {#33}\udb81\udce1{#34} Swap    "
     },
     {
       "type": "display",
-      "key": "│ \udb80\udf79 Display  │"
-    },
-    {
-      "type": "custom",
-      "key": "╰────────────╯"
+      "key": " {#33}\udb80\udf79{#34} Display "
     }
   ]
 }
