@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Slanted-card theme picker (~/.config/quickshell/theme-picker), p10k themes.
+
+Like wallpaper-picker, but each card shows the theme's kitty colors as bars.
+The themes are the THEMES list in theme-switcher; the colors come from the
+kitty config each theme script copies in. Picking one runs that script.
+Running it again while it is open closes it.
+"""
+import json, os, re, subprocess, sys
+from pathlib import Path
+
+HOME = Path.home()
+BIN = HOME / ".local/bin"
+SWITCHER = BIN / "theme-switcher"
+KITTY = HOME / ".config/kitty"
+HIDDEN = {"brenda", "pamela"}      # in theme-switcher, but left out of this picker
+CURRENT = HOME / ".local/state/current-theme"
+RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+
+
+def palette(conf):
+    """background, foreground and color1-7 of a kitty config (the last setting wins, as in kitty)."""
+    found = dict(re.findall(r"^\s*(background|foreground|color\d+)\s+(#[0-9a-fA-F]{6})\b", conf.read_text(), re.M))
+    bg, fg = found.get("background", "#000000"), found.get("foreground", "#dddddd")
+    return {"bg": bg, "fg": fg, "colors": [found.get(f"color{i}", fg) for i in range(1, 8)]}
+
+
+def themes():
+    block = re.search(r"^THEMES=\((.*?)^\)", SWITCHER.read_text(), re.M | re.S).group(1)
+    out = []
+    for name, script in re.findall(r'^\s*"([^":]+):([^"]+)"', block, re.M):
+        if script in HIDDEN:
+            continue
+        try:
+            conf = re.search(r"^\s*cp\s+\S*/kitty/(\S+)\s+\S*/kitty\.conf", (BIN / script).read_text(), re.M).group(1)
+            out.append({"name": name, "script": script, "path": str(BIN / script), **palette(KITTY / conf)})
+        except (OSError, AttributeError) as e:
+            print(f"skipping {name}: {e}", file=sys.stderr)
+    return out
+
+
+def focused_monitor():
+    try:
+        out = subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True).stdout
+        return next(m["name"] for m in json.loads(out) if m["focused"])
+    except (OSError, ValueError, KeyError, StopIteration):
+        return ""
+
+
+def main():
+    if subprocess.run(["qs", "ipc", "-c", "theme-picker", "call", "picker", "close"],
+                      capture_output=True).returncode == 0:
+        return
+    items = themes()
+    data = {"themes": items, "current": 0, "monitor": focused_monitor()}
+    try:
+        # A starship theme opens on its p10k counterpart.
+        active = CURRENT.read_text().strip().removesuffix("_star")
+        data["current"] = next(i for i, t in enumerate(items) if t["script"] == active)
+    except (OSError, StopIteration):
+        pass
+    c = subprocess.run([BIN / "volume-osd-colors"], capture_output=True, text=True).stdout.split()
+    if len(c) >= 3:
+        data.update(bg=c[0], fg=c[1], accent=c[2])
+    (RUNTIME / "theme-picker.json").write_text(json.dumps(data))
+    subprocess.run(["qs", "-c", "theme-picker", "-d"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+main()
