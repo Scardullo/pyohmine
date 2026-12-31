@@ -2,7 +2,9 @@
  * app launcher, theme switcher, wallpaper switcher, keybind cheatsheet, power off and reboot.
  *
  * The surface fills the space the bar and dock leave free, with the menu in its top left corner,
- * under waybar's logo, and slides in from the top (same Hyprland layer animation as ~/.local/bin/rofi-slide).
+ * under waybar's logo. The menu drops down from the bar's bottom edge and goes back up into it: a
+ * GtkRevealer moves it inside the surface, whose top edge clips it, with Hyprland's own layer
+ * animation turned off (that one would slide it in from the top of the screen, over the bar).
  * It takes the keyboard while open.
  *
  * Opens when:
@@ -45,6 +47,7 @@
 #define EDGE_GAP    6      /* px from the bar and the screen's left edge, as waybar's logo module */
 #define HOVER_POLLS 2      /* polls in a row on the logo before it opens, so passing over it doesn't */
 #define POLL_MS     100    /* pointer poll interval */
+#define SLIDE_MS    220    /* drop-down / roll-up time */
 
 /* Overridable at build time (-DPOWEROFF_CMD=...) so the buttons can be tested harmlessly. */
 #ifndef POWEROFF_CMD
@@ -85,7 +88,7 @@ static Mod mods[8];
 static int nmods;
 static gint64 mods_at;
 
-static GtkWidget *win, *box, *first_button;
+static GtkWidget *win, *revealer, *box, *first_button;
 static GtkCssProvider *css;
 static int hover_polls;
 static gboolean was_in_bar;
@@ -280,24 +283,41 @@ static GdkMonitor *gdk_monitor_for(Mon *m) {
     return NULL;
 }
 
+static gboolean is_open(void) {
+    return gtk_widget_get_visible(win) && gtk_revealer_get_reveal_child(GTK_REVEALER(revealer));
+}
+
+/* Rolls the menu up; on_revealed then unmaps the surface. The keyboard is let go at once, so
+ * whatever a button started can take it. */
 static void hide(void) {
-    gtk_widget_hide(win);
+    if (!is_open()) return;
+    gtk_layer_set_keyboard_mode(GTK_WINDOW(win), GTK_LAYER_SHELL_KEYBOARD_MODE_NONE);
+    gtk_revealer_set_reveal_child(GTK_REVEALER(revealer), FALSE);
+}
+
+static void on_revealed(GObject *r, GParamSpec *ps, gpointer data) {
+    if (!gtk_revealer_get_reveal_child(GTK_REVEALER(r)) && !gtk_revealer_get_child_revealed(GTK_REVEALER(r)))
+        gtk_widget_hide(win);
 }
 
 static void show_on(Mon *m) {
-    if (gtk_widget_get_visible(win)) return;
+    if (is_open()) return;
+    if (gtk_widget_get_visible(win)) gtk_widget_hide(win);   /* still rolling up, maybe elsewhere */
     load_theme();
     /* Sent on every show, as rofi-slide does, because a Hyprland config reload drops the rule. */
     JsonNode *n = hypr("eval hl.layer_rule({ name = \"arch-osd-slide\", enabled = true, "
-                       "match = { namespace = \"^arch-osd$\" }, animation = \"slide top\" })");
+                       "match = { namespace = \"^arch-osd$\" }, no_anim = true })");
     if (n) json_node_unref(n);
     gtk_layer_set_monitor(GTK_WINDOW(win), gdk_monitor_for(m));
+    gtk_layer_set_keyboard_mode(GTK_WINDOW(win), GTK_LAYER_SHELL_KEYBOARD_MODE_EXCLUSIVE);
     gtk_widget_grab_focus(first_button);
     gtk_widget_show(win);
+    /* After the show: a revealer only animates while mapped. */
+    gtk_revealer_set_reveal_child(GTK_REVEALER(revealer), TRUE);
 }
 
 static gboolean on_toggle(gpointer data) {
-    if (gtk_widget_get_visible(win)) { hide(); return G_SOURCE_CONTINUE; }
+    if (is_open()) { hide(); return G_SOURCE_CONTINUE; }
     load_monitors();
     Mon *m = focused_monitor();
     if (m) show_on(m);
@@ -469,8 +489,6 @@ int main(int argc, char **argv) {
                                               GTK_STYLE_PROVIDER_PRIORITY_USER);
 
     box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 20);
-    gtk_widget_set_halign(box, GTK_ALIGN_START);
-    gtk_widget_set_valign(box, GTK_ALIGN_START);
     gtk_widget_set_margin_start(box, EDGE_GAP);
     gtk_widget_set_margin_top(box, EDGE_GAP);
     gtk_widget_set_name(box, "osd");
@@ -492,9 +510,16 @@ int main(int argc, char **argv) {
     gtk_box_pack_start(GTK_BOX(box), banner, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 0);
 
-    gtk_container_add(GTK_CONTAINER(win), box);
+    revealer = gtk_revealer_new();
+    gtk_revealer_set_transition_type(GTK_REVEALER(revealer), GTK_REVEALER_TRANSITION_TYPE_SLIDE_DOWN);
+    gtk_revealer_set_transition_duration(GTK_REVEALER(revealer), SLIDE_MS);
+    gtk_widget_set_halign(revealer, GTK_ALIGN_START);
+    gtk_widget_set_valign(revealer, GTK_ALIGN_START);
+    g_signal_connect(revealer, "notify::child-revealed", G_CALLBACK(on_revealed), NULL);
+    gtk_container_add(GTK_CONTAINER(revealer), box);
+    gtk_container_add(GTK_CONTAINER(win), revealer);
     load_theme();
-    gtk_widget_show_all(box);
+    gtk_widget_show_all(revealer);
     gtk_widget_realize(win);
 
     load_monitors();
