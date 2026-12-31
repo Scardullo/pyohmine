@@ -1,110 +1,106 @@
-
+// Block Banner - everything (ARCH banner, keys, values) in terminal blue (color4),
+// except the key icons, colored per section: system green, shell & desktop magenta, hardware yellow
+// Ported for Ryoku from awesome-fastfetch-collection (configs/kuruma-config/host.jsonc), MIT.
 {
-"$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-"logo": {
-      "source": "/home/anthony/Pictures/anime_new.png",
-      "type": "auto",
-      "padding": {
-	"left": 2,
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "none"
+  },
+  "display": {
+    "separator": " ",
+    "color": {
+      "keys": "blue",
+      "output": "blue"
+    },
+    "percent": {
+      "color": {
+        "green": "blue",
+        "yellow": "blue",
+        "red": "blue"
       }
-    },
-"display": {
-"separator": " 󰑃  "
-},
-"modules": [
-    "break",
+    }
+  },
+  "modules": [
     {
-    "type": "os",
-    "key": " DISTRO",
-    "keyColor": "yellow"
+      "type": "custom",
+      "key": "{#34}\n  █████╗ ██████╗  ██████╗██╗  ██╗\n ██╔══██╗██╔══██╗██╔════╝██║  ██║\n ███████║██████╔╝██║     ███████║\n ██╔══██║██╔══██╗██║     ██╔══██║\n ██║  ██║██║  ██║╚██████╗██║  ██║\n ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝\n"
     },
+    // System
     {
-    "type": "kernel",
-    "key": "│ ├",
-    "keyColor": "yellow"
+      "type": "os",
+      "key": " {#32}{icon}{#34} OS      "
     },
     {
-    "type": "packages",
-    "key": "│ ├󰏖",
-    "keyColor": "yellow"
+      "type": "kernel",
+      "key": " {#32}\udb81\udc8b{#34} Kernel  "
     },
     {
-    "type": "shell",
-    "key": "│ └",
-    "keyColor": "yellow"
+      "type": "packages",
+      "key": " {#32}\udb80\udfd6{#34} Packages"
     },
     {
-    "type": "wm",
-    "key": " DE/WM",
-    "keyColor": "blue"
-    },
-    {
-    "type": "wmtheme",
-    "key": "│ ├󰉼",
-    "keyColor": "blue"
-    },
-    {
-    "type": "icons",
-    "key": "│ ├󰀻",
-    "keyColor": "blue"
-    },
-    {
-        "type": "cursor",
-        "key": "│ ├",
-        "keyColor": "blue",
-    },
-    {
-        "type": "terminalfont",
-        "key": "│ ├",
-        "keyColor": "blue",
-    },
-    {
-    "type": "terminal",
-    "key": "│ └",
-    "keyColor": "blue"
-    },
-    {
-    "type": "host",
-    "key": "󰌢 SYSTEM",
-    "keyColor": "green"
-    },
-    {
-    "type": "cpu",
-    "key": "│ ├󰻠",
-    "keyColor": "green"
-    },
-    {
-    "type": "gpu",
-    "key": "│ ├󰻑",
-    "format": "{2}",
-    "keyColor": "green"
-    },
-    {
-            "type": "display",
-    "key": "│ ├󰍹",
-    "keyColor": "green",
-    "compactType": "original-with-refresh-rate"
-    },
-    {
-    "type": "memory",
-    "key": "│ ├󰾆",
-    "keyColor": "green"
-    },
-    {
-    "type": "swap",
-    "key": "│ ├󰓡",
-    "keyColor": "green"
-    },
-    {
-    "type": "uptime",
-    "key": "│ ├󰅐",
-    "keyColor": "green"
-    },
-    {
-    "type": "display",
-    "key": "│ └󰍹",
-    "keyColor": "green"
+      "type": "uptime",
+      "key": " {#32}\udb80\udd50{#34} Uptime  "
     },
     "break",
-    ]
+    // Shell & desktop
+    {
+      "type": "shell",
+      "key": " {#35}\uf489{#34} Shell   "
+    },
+    {
+      "type": "terminal",
+      "key": " {#35}\uf120{#34} Terminal"
+    },
+    {
+      "type": "wm",
+      "key": " {#35}\uf488{#34} DE/WM   "
+    },
+    {
+      "type": "lm",
+      "key": " {#35}\udb82\udde8{#34} Login   "
+    },
+    {
+      "type": "wmtheme",
+      "key": " {#35}\udb80\ude7c{#34} Theme   "
+    },
+    {
+      "type": "icons",
+      "key": " {#35}\udb80\udc3b{#34} Icons   "
+    },
+    {
+      "type": "wallpaper",
+      "key": " {#35}\udb83\ude09{#34} Paper   "
+    },
+    "break",
+    // Hardware
+    {
+      "type": "host",
+      "key": " {#33}\udb80\udf22{#34} Host    "
+    },
+    {
+      "type": "cpu",
+      "key": " {#33}\udb83\udee0{#34} CPU     "
+    },
+    {
+      "type": "gpu",
+      "key": " {#33}\udb80\udf5b{#34} GPU     "
+    },
+    {
+      "type": "disk",
+      "key": " {#33}\udb80\udeca{#34} Disk    "
+    },
+    {
+      "type": "memory",
+      "key": " {#33}\udb81\udc6d{#34} Memory  "
+    },
+    {
+      "type": "swap",
+      "key": " {#33}\udb81\udce1{#34} Swap    "
+    },
+    {
+      "type": "display",
+      "key": " {#33}\udb80\udf79{#34} Display "
+    }
+  ]
 }
