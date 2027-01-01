@@ -36,6 +36,7 @@ require("lazy").setup({
   { "morhetz/gruvbox" },
   { "folke/tokyonight.nvim" },
   { "Mofiqul/vscode.nvim" },
+  { "Mofiqul/dracula.nvim" },
   -- Treesitter
   {
     "nvim-treesitter/nvim-treesitter",

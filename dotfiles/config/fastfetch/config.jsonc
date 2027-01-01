@@ -42,7 +42,6 @@
       "type": "uptime",
       "key": " {#32}\udb80\udd50{#39} Uptime  "
     },
-    "break",
     // Shell & desktop
     {
       "type": "shell",
@@ -68,7 +67,6 @@
       "type": "wallpaper",
       "key": " {#35}\udb83\ude09{#39} Paper   "
     },
-    "break",
     // Hardware
     {
       "type": "host",
