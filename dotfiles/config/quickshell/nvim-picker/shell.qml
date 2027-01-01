@@ -85,11 +85,12 @@ ShellRoot {
             Behavior on opacity { NumberAnimation { duration: 180 } }
 
             readonly property real slant: 0.18
-            readonly property real wide: Math.min(width * 0.42, 1100)
-            readonly property real narrow: wide * 0.16
+            readonly property real wide: Math.min(width * 0.36, 940)
+            readonly property real small: 0.4      // size of the side cards, relative to the selected one
+            readonly property real narrow: wide * small
             readonly property real tall: wide * 9 / 16
             readonly property real gap: 12
-            readonly property int side: Math.ceil((width - wide) / 2 / (narrow + gap)) + 2
+            readonly property int side: 2          // cards shown on each side
             readonly property int centre: Math.round(root.pos)
 
             Keys.onPressed: event => {
@@ -126,16 +127,16 @@ ShellRoot {
                 }
             }
 
-            // Only the cards that fit on screen exist. Each slot keeps its theme until it
+            // Only the cards shown exist, plus one each side to fade in and out. Each slot keeps its theme until it
             // scrolls off, then is reused at the other end.
             Repeater {
-                model: 2 * stage.side + 1
+                model: 2 * stage.side + 3
 
                 Item {
                     id: card
                     required property int index
-                    readonly property int first: stage.centre - stage.side
-                    readonly property int count: 2 * stage.side + 1
+                    readonly property int first: stage.centre - stage.side - 1
+                    readonly property int count: 2 * stage.side + 3
                     readonly property int theme: first + (((index - first) % count) + count) % count
                     readonly property bool real: theme >= 0 && theme < root.themes.length
                     readonly property real off: theme - root.pos
@@ -143,9 +144,12 @@ ShellRoot {
                     readonly property bool current: theme === root.selected
                     readonly property var palette: real ? root.themes[theme] : null
 
-                    visible: real
-                    width: stage.wide + (stage.narrow - stage.wide) * near
-                    height: stage.tall * (1 - 0.1 * near)
+                    readonly property real size: 1 - (1 - stage.small) * near
+
+                    opacity: Math.max(0, Math.min(1, stage.side + 1 - Math.abs(off)))
+                    visible: real && opacity > 0
+                    width: stage.wide * size
+                    height: stage.tall * size
                     y: (stage.height - height) / 2
                     x: stage.width / 2 - width / 2 + (off < 0 ? -1 : 1)
                        * (near * ((stage.wide + stage.narrow) / 2 + stage.gap)
@@ -163,9 +167,9 @@ ShellRoot {
 
                         Row {
                             id: bars
-                            readonly property real pad: 10 + 26 * (1 - card.near)
-                            anchors { fill: parent; leftMargin: pad; rightMargin: pad; topMargin: 36; bottomMargin: 36 }
-                            spacing: 2 + 10 * (1 - card.near)
+                            readonly property real pad: 36 * card.size
+                            anchors { fill: parent; leftMargin: pad; rightMargin: pad; topMargin: pad; bottomMargin: pad }
+                            spacing: 12 * card.size
 
                             Repeater {
                                 model: 7
