@@ -65,10 +65,10 @@ export PATH="$HOME/.local/bin:$PATH"
 
 
 # -------------------------------
-# Pokémon + fastfetch greeting
+# fastfetch greeting
 # -------------------------------
-if [[ -n "$KITTY_WINDOW_ID" ]] && command -v pokemon-colorscripts &>/dev/null && command -v fastfetch &>/dev/null; then
-    "$HOME/.local/bin/pokefetch"
+if [[ -n "$KITTY_WINDOW_ID" ]] && command -v fastfetch &>/dev/null; then
+    fastfetch --pipe false  # keep colors: p10k instant prompt hides the terminal from it
 fi
 
 #--------------------------------
