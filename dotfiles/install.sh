@@ -227,23 +227,33 @@ install_dotfiles() {
   fc-cache -f "$HOME/.local/share/fonts" >/dev/null
 
   # Icon themes generated from installed ones (source: config/rofi/recolor-gruvbox.sh).
-  # Each is Gruvbox-Plus-Dark's small icons recolored to one theme's colors, used by that rofi theme and the dock:
+  # Each is Gruvbox-Plus-Dark's small icons recolored to one theme's colors, used by that rofi theme and the dock.
+  # Themes with the same accent color share a set:
   #   Gruvbox-Plus-CRT     hacker_crt green (rofi/themes/hacker_crt.rasi)
-  #   Gruvbox-Plus-Nord    Nord frost blue  (rofi/themes/nord.rasi)
+  #   Gruvbox-Plus-Nord    Nord frost blue  (rofi/themes/{nord,melissa,nordic}.rasi)
   #   Gruvbox-Plus-Isabel  isabel blue      (rofi/themes/isabel.rasi)
-  #   Gruvbox-Plus-Daniela daniela blue     (rofi/themes/daniela.rasi)
+  #   Gruvbox-Plus-Daniela daniela blue     (rofi/themes/{daniela,catppuccin}.rasi)
   #   Gruvbox-Plus-Gnome   gnome yellow     (rofi/themes/gnome.rasi)
   #   Gruvbox-Plus-RosePine rose pine rose  (rofi/themes/rose-pine.rasi)
+  #   Gruvbox-Plus-Cream       gruvbox cream     (rofi/themes/{gruvbox,silvia,elemental}.rasi)
+  #   Gruvbox-Plus-Everforest  everforest beige  (rofi/themes/{everforest,brenda}.rasi)
+  #   Gruvbox-Plus-Nebula      nebula indigo     (rofi/themes/{nebula,dracula,tokyonight}.rasi)
+  #   Gruvbox-Plus-PurpleDaze  purple daze cyan  (rofi/themes/{purple-daze,pamela}.rasi)
+  #   Gruvbox-Plus-{Anime,Archlinux,Cristina,Emilia,Hacker,Jan,Marisol,Varinka,Z0mbi3}  the rofi theme of that name
   # Generated rather than committed: each is a ~125MB copy of the whole theme.
   if [[ -d /usr/share/icons/Gruvbox-Plus-Dark ]]; then
-    for spec in "CRT 33ff33 0a2a0a" "Nord 88c0d0 2e3440" "Isabel 4889be 14171c" "Daniela 89b4fa 181825" "RosePine ebbcba 191724" "Gnome f2c481 1c1e1e"; do
+    for spec in "CRT 33ff33 0a2a0a" "Nord 88c0d0 2e3440" "Isabel 4889be 14171c" "Daniela 89b4fa 181825" "RosePine ebbcba 191724" "Gnome f2c481 1c1e1e" \
+      "Anime 33b1ff 161616" "Archlinux 7df0f0 0e1113" "Cream ebdbb2 282828" "Cristina c3a5e6 232136" \
+      "Emilia bb9af7 1a1b26" "Everforest d3c6aa 2d353b" "Hacker 87a987 181616" "Jan 19bffe 070219" \
+      "Marisol bd93f9 282a36" "Nebula 7a84e0 1e1e2e" "PurpleDaze 3fdcee 1a182a" "Varinka f8f9fa 212529" \
+      "Z0mbi3 9a7ae0 1e1e2e"; do
       read -r name bright dark <<< "$spec"
       msg "Generating Gruvbox-Plus-$name icons in ~/.local/share/icons"
       bash "$DOTS/config/rofi/recolor-gruvbox.sh" "$name" "$bright" "$dark" >/dev/null \
         || warn "generating Gruvbox-Plus-$name failed"
     done
   else
-    warn "Gruvbox-Plus-Dark isn't installed (gruvbox-plus-icon-theme): skipping Gruvbox-Plus-CRT, -Nord, -Isabel, -Daniela, -RosePine and -Gnome"
+    warn "Gruvbox-Plus-Dark isn't installed (gruvbox-plus-icon-theme): skipping the per-theme Gruvbox-Plus icons"
   fi
 
   # The dock uses the icon theme of the active theme's rofi launcher (SUPER+D). Every theme script

@@ -85,6 +85,6 @@ element selected.urgent {
 }
 
 element-icon {
-    size: 27px;
+    size: 32px;
     margin: 0 12px 0 0;
 }

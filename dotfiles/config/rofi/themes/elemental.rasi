@@ -4,7 +4,7 @@ configuration {
     display-run: "";
     display-window: "";
     show-icons: true;
-    icon-theme: "Gruvbox-Plus-Dark";
+    icon-theme: "Gruvbox-Plus-Cream";
     font: "Agave Nerd Font Mono 11";
     drun-display-format: "{icon} {name}";
 }
@@ -76,6 +76,6 @@ element selected.urgent {
 }
 
 element-icon {
-    size: 27px;
+    size: 32px;
     margin: 0 12px 0 0;
 }

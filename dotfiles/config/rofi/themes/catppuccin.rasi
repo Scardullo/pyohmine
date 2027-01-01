@@ -4,7 +4,7 @@ configuration {
     display-run: "";
     display-window: "";
     show-icons: true;
-    icon-theme: "candy-icons";
+    icon-theme: "Gruvbox-Plus-Daniela";
     font: "JetBrainsMono Nerd Font 11";
     drun-display-format: "{icon} {name}";
     sidebar-mode: false;
@@ -63,6 +63,8 @@ listview {
 }
 
 element {
+    border: 1.5px;
+    border-color: transparent;
     padding: 10px;
     border-radius: 8px;
 }
@@ -72,25 +74,29 @@ element normal.normal {
 }
 
 element selected.normal {
-    background-color: @selected;
-    text-color: #1e1e2e;
+    background-color: transparent;
+    border-color: @selected;
+    text-color: @selected;
 }
 
 element selected.active {
-    background-color: @active;
-    text-color: #1e1e2e;
+    background-color: transparent;
+    border-color: @active;
+    text-color: @active;
 }
 
 element selected.urgent {
-    background-color: @urgent;
-    text-color: #1e1e2e;
+    background-color: transparent;
+    border-color: @urgent;
+    text-color: @urgent;
 }
 
 element-icon {
-    size: 30px;
+    size: 32px;
     margin: 0px 12px 0px 0px;
 }
 
 element-text {
+    text-color: inherit;
     vertical-align: 0.5;
 }

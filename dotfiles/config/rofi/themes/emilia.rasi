@@ -4,7 +4,7 @@ configuration {
     display-run: "";
     display-window: "";
     show-icons: true;
-    icon-theme: "candy-icons";
+    icon-theme: "Gruvbox-Plus-Emilia";
     font: "Agave Nerd Font Mono 11";
     drun-display-format: "{icon} {name}";
 }
@@ -56,26 +56,35 @@ listview {
 }
 
 element {
+    border: 1.5px;
+    border-color: transparent;
     padding: 10px;
     border-radius: 0px;
 }
 
 element selected.normal {
-    background-color: @selected;
-    text-color: #1a1b26;
+    background-color: transparent;
+    border-color: @selected;
+    text-color: @selected;
 }
 
 element selected.active {
-    background-color: @active;
-    text-color: #1a1b26;
+    background-color: transparent;
+    border-color: @active;
+    text-color: @active;
 }
 
 element selected.urgent {
-    background-color: @urgent;
-    text-color: #1a1b26;
+    background-color: transparent;
+    border-color: @urgent;
+    text-color: @urgent;
 }
 
 element-icon {
-    size: 30px;
+    size: 32px;
     margin: 0 12px 0 0;
+}
+
+element-text {
+    text-color: inherit;
 }

@@ -25,5 +25,11 @@ sed -i "s/^Name=.*/Name=$name/" "$dst/index.theme"
 find "$dst" -type f -name '*.svg' \( -path '*/16*' -o -path '*/22*' -o -path '*/24*' \) -print0 |
   xargs -0 -P"$(nproc)" -n 500 sed -i "${expr[@]}"
 
+# App icons: use the recolored ones at every size, else 30px+ lookups (rofi, dock) get the multicolor art.
+# The few icons that only exist as multicolor art are kept.
+cp -an "$dst"/apps/scalable/. "$dst"/apps/16/ 2>/dev/null || true
+rm -rf "$dst"/apps/{32,48,scalable}
+for s in 32 48 scalable; do ln -s 16 "$dst/apps/$s"; done
+
 gtk-update-icon-cache -f "$dst" >/dev/null 2>&1 || true
 echo "Installed $dst  ->  icon-theme: \"$name\";"
