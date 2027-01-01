@@ -31,7 +31,7 @@ alias la='ls -lAG --no-group --color=auto --group-directories-first'
 
 alias nerds='kitty +list-fonts --configured'
 
-# fastfetch greeting on new interactive shells
-if [[ -o interactive ]] && command -v fastfetch >/dev/null 2>&1; then
-  fastfetch --pipe false  # keep colors: p10k instant prompt hides the terminal from it
+# Pokemon colorscripts fastfetch greeting on new interactive shells
+if [[ -o interactive ]] && command -v pokefetch >/dev/null 2>&1 && command -v pokemon-colorscripts >/dev/null 2>&1; then
+  pokefetch
 fi
