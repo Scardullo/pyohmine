@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Switch to the rose-pine theme: wallpaper, kitty, hyprland, waybar.
+set -e
+mkdir -p "$HOME/.local/state"
+echo "$(basename "$0")" > "$HOME/.local/state/current-theme"
+
+wallpp "/home/anthony/Pictures/wallpaper/clouds.png"
+
+cp ~/.config/kitty/rose-pine ~/.config/kitty/kitty.conf
+cp ~/.config/fastfetch/ryoku/arch-slant.jsonc ~/.config/fastfetch/config.jsonc
+cp ~/Documents/zshrc/p10k ~/.zshrc
+cp ~/.config/hypr/rose-pine.lua ~/.config/hypr/hyprland.lua
+hyprctl reload >/dev/null 2>&1 || true
+
+cp ~/.config/waybar/themes/rose-pine_style.css ~/.config/waybar/style.css
+pkill waybar || true; sleep 0.3; waybar >/dev/null 2>&1 &
+disown
+~/.local/bin/dock match-rofi >>/tmp/theme-switcher.log 2>&1 || true  # dock icons = this theme's rofi icons

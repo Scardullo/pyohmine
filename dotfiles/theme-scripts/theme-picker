@@ -2,7 +2,7 @@
 """Slanted-card theme picker (~/.config/quickshell/theme-picker), p10k themes.
 
 Like wallpaper-picker, but each card shows the theme's kitty colors as bars.
-The themes are the THEMES list in theme-switcher; the colors come from the
+The themes are the THEMES list in theme-switcher plus EXTRA below; the colors come from the
 kitty config each theme script copies in. Picking one runs that script.
 Running it again while it is open closes it.
 """
@@ -14,6 +14,9 @@ BIN = HOME / ".local/bin"
 SWITCHER = BIN / "theme-switcher"
 KITTY = HOME / ".config/kitty"
 HIDDEN = {"brenda", "daniela", "emilia", "pamela", "varinka", "melissa", "silvia"}      # in theme-switcher, but left out of this picker
+# Only in this picker, not in theme-switcher: (name, script, script it is listed after)
+EXTRA = [("Gnome", "gnome", "everforest-dark-medium"), ("Rose Pine", "rose-pine", "purple-daze"),
+         ("Tokyo Moon", "tokyo-moon", "tokyo-night"), ("Tokyo Night Storm", "tokyo-night-storm", "tokyo-moon")]
 CURRENT = HOME / ".local/state/current-theme"
 RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
 
@@ -27,8 +30,12 @@ def palette(conf):
 
 def themes():
     block = re.search(r"^THEMES=\((.*?)^\)", SWITCHER.read_text(), re.M | re.S).group(1)
+    found = re.findall(r'^\s*"([^":]+):([^"]+)"', block, re.M)
+    for name, script, after in EXTRA:
+        at = next((i + 1 for i, t in enumerate(found) if t[1] == after), len(found))
+        found.insert(at, (name, script))
     out = []
-    for name, script in re.findall(r'^\s*"([^":]+):([^"]+)"', block, re.M):
+    for name, script in found:
         if script in HIDDEN:
             continue
         try:

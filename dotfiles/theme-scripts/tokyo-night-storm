@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Switch to the tokyo-night-storm theme: its own kitty colors, with tokyo-night's wallpaper, hyprland, waybar and widgets.
+set -e
+mkdir -p "$HOME/.local/state"
+echo "$(basename "$0")" > "$HOME/.local/state/current-theme"
+
+wallpp "/home/anthony/Pictures/wallpaper/sunset-lake.webp"
+
+cp ~/.config/kitty/tokyo-night-storm ~/.config/kitty/kitty.conf
+cp ~/.config/fastfetch/ryoku/arch-slant.jsonc ~/.config/fastfetch/config.jsonc
+cp ~/Documents/zshrc/p10k ~/.zshrc
+cp ~/.config/hypr/tokyo-night.lua ~/.config/hypr/hyprland.lua
+hyprctl reload >/dev/null 2>&1 || true
+
+cp ~/.config/waybar/themes/tokyo-night_style.css ~/.config/waybar/style.css
+pkill waybar || true; sleep 0.3; waybar >/dev/null 2>&1 &
+disown
+~/.local/bin/dock match-rofi >>/tmp/theme-switcher.log 2>&1 || true  # dock icons = this theme's rofi icons

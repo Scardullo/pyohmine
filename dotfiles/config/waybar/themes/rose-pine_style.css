@@ -1,0 +1,124 @@
+* {
+    font-family: "JetBrainsMono Nerd Font", "Noto Sans Mono", "Noto Sans Symbols2";
+    font-size: 12px;
+    min-height: 0;
+    border: none;
+}
+
+window#waybar {
+    background: #191724;
+    color: #ebbcba;
+}
+
+/* Arch Logo */
+
+#custom-logo {
+    background: #191724;
+    color: #ebbcba;
+
+    margin: 3px 3px 3px 6px;
+    padding: 0 10px;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+/* Workspaces */
+
+#workspaces {
+    margin: 3px 0;
+}
+
+#workspaces button {
+    background: transparent;
+    color: #6e6a86;
+    margin: 0 2px;
+    padding: 0 10px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+#workspaces button.active {
+    background: #ebbcba;
+    color: #191724;
+}
+
+#workspaces button:hover {
+    background: #26233a;
+    color: #e0def4;
+}
+
+/* Modules */
+
+#clock,
+#custom-hypridle,
+#cpu,
+#memory,
+#network,
+#pulseaudio,
+#tray {
+    background: transparent;
+    color: #ebbcba;
+    margin: 3px 3px;
+    padding: 0 10px;
+    border-radius: 10px;
+}
+
+/* Right spacing */
+
+#tray {
+    margin-right: 6px;
+}
+
+/* CPU */
+
+#cpu {
+    background: #191724;
+    color: #ebbcba;
+    font-weight: bold;
+    border-radius: 0px;
+}
+
+/* MEMORY */
+
+#memory {
+    background: #191724;
+    color: #ebbcba;
+    font-weight: bold;
+    border-radius: 0px;
+}
+
+/* VOLUME */
+
+#pulseaudio {
+    background: #191724;
+    color: #ebbcba;
+    font-weight: bold;
+    border-radius: 0px;
+}
+
+#clock {
+    font-weight: bold;
+}
+
+/* Hypridle toggle */
+
+#custom-hypridle {
+    font-weight: bold;
+}
+
+#custom-weather,
+#custom-claude {
+    font-weight: bold;
+}
+
+/* Tooltip */
+
+tooltip {
+    background: #191724;
+    border: 2px solid #26233a;
+    border-radius: 10px;
+}
+
+tooltip label {
+    color: #ebbcba;
+}
