@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Starship theme picker popup (bound to ALT+SPACE): rofi grid of wallpaper thumbnails, with the
+# Starship theme picker popup (the older one; ALT+SPACE now runs "theme-picker star", which reads
+# the THEMES list below): rofi grid of wallpaper thumbnails, with the
 # highlighted theme's name in a separate label above it (see rofi-name-popup).
 # Selecting an entry runs the matching ~/.local/bin/<theme>_star script.
 

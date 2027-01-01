@@ -20,7 +20,7 @@ BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 # Not explicitly installed on the source PC (pulled in as deps), but called directly by the
 # configs/scripts: playerctl (waybar/hypr media keys), wpctl (volume keys), brightnessctl
 # (brightness keys), curl (weather), python (pokefetch, rofi-name-popup, claude-usage,
-# visualizer-menu, dock-menu, nvim-picker), rsync
+# visualizer-menu, dock-menu, theme-picker, wallpaper-picker, nvim-picker), rsync
 # (this script), gtk-layer-shell (built into rofi-name-label, volume-osd, claude-osd, clock-osd, arch-osd, pyohmine-welcome and pyohmine-keybinds below),
 # libpulse, json-glib and at-spi2-core (volume-osd / claude-osd: volume events, Hyprland socket
 # replies, waybar's module position), virt-viewer and openssh (theme-scripts/vm: opens Proxmox VMs).
@@ -164,8 +164,12 @@ install_dotfiles() {
   # menus; the visualizer also needs cava (pacman_Qe).
   local dep
   for dep in qs cava python3; do
-    command -v "$dep" >/dev/null || warn "$dep is missing: the desktop visualizer and dock need it"
+    command -v "$dep" >/dev/null || warn "$dep is missing: the desktop visualizer, dock or pickers need it"
   done
+  # Theme picker (SUPER+O: p10k themes, ALT+SPACE: starship themes): config/quickshell/theme-picker
+  # and theme-scripts/theme-picker, placed above too. It reads its theme lists from the older rofi
+  # switchers, theme-scripts/{theme-switcher,star-theme-switcher}, so those have to stay.
+  command -v starship >/dev/null || warn "starship is missing: the ALT+SPACE themes need it for their prompt"
   # Wallpaper picker (SUPER+SPACE and the main menu): config/quickshell/wallpaper-picker and
   # theme-scripts/wallpaper-picker, placed above too. It makes its thumbnails with imagemagick.
   command -v magick >/dev/null || warn "magick is missing (imagemagick): the wallpaper picker needs it for thumbnails"
