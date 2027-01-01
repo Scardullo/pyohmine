@@ -1,0 +1,71 @@
+# Gnome (Ryoku's Doomed) -- as rendered by Ryoku
+# font_family JetBrainsMono Nerd Font
+font_size 15.0
+
+confirm_os_window_close 0
+
+# The basic colors
+foreground              #fffcf8
+background              #1c1e1e
+selection_foreground    #fffcf8
+selection_background    #3f444a
+
+# Cursor colors
+cursor                  #fffcf8
+cursor_text_color       #1c1e1e
+
+# URL underline color when hovering with mouse
+url_color               #98be65
+
+# Kitty window border colors
+active_border_color     #51afef
+inactive_border_color   #3f444a
+bell_border_color       #ff6b5a
+
+# Tab bar colors
+active_tab_foreground   #1c1e1e
+active_tab_background   #51afef
+inactive_tab_foreground #fffcf8
+inactive_tab_background #282c34
+tab_bar_background      #1c1e1e
+
+# The 16 terminal colors
+
+# black
+color0 #1c1e1e
+color8 #3f444a
+
+# red
+color1 #ff6b5a
+color9 #ff6b5a
+
+# green
+color2 #51afef
+color10 #51afef
+
+# yellow
+color3 #98be65
+color11 #98be65
+
+# blue
+color4 #f2c481
+color12 #f2c481
+
+# magenta
+color5 #51afef
+color13 #51afef
+
+# cyan
+color6 #98be65
+color14 #3f444a
+
+# white
+color7 #fffcf8
+color15 #51afef
+
+# BEGIN_KITTY_FONTS
+font_family      family="Agave Nerd Font Mono"
+bold_font        auto
+italic_font      auto
+bold_italic_font auto
+# END_KITTY_FONTS
