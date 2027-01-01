@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Slanted-card theme picker (~/.config/quickshell/theme-picker), p10k themes.
+"""Slanted-card theme picker (~/.config/quickshell/theme-picker).
+
+  theme-picker        p10k themes (SUPER + O)
+  theme-picker star   starship themes (ALT + SPACE)
 
 Like wallpaper-picker, but each card shows the theme's kitty colors as bars.
-The themes are the THEMES list in theme-switcher plus EXTRA below; the colors come from the
-kitty config each theme script copies in. Picking one runs that script.
+The p10k themes are the THEMES list in theme-switcher plus EXTRA below, the starship ones the THEMES
+list in star-theme-switcher; the colors come from the kitty config each theme script copies in. Picking one runs that script.
 Running it again while it is open closes it.
 """
 import json, os, re, subprocess, sys
@@ -11,7 +14,8 @@ from pathlib import Path
 
 HOME = Path.home()
 BIN = HOME / ".local/bin"
-SWITCHER = BIN / "theme-switcher"
+STAR = sys.argv[1:] == ["star"]
+SWITCHER = BIN / ("star-theme-switcher" if STAR else "theme-switcher")
 KITTY = HOME / ".config/kitty"
 HIDDEN = {"brenda", "daniela", "emilia", "pamela", "varinka", "melissa", "silvia"}      # in theme-switcher, but left out of this picker
 # Only in this picker, not in theme-switcher: (name, script, script it is listed after)
@@ -31,7 +35,7 @@ def palette(conf):
 def themes():
     block = re.search(r"^THEMES=\((.*?)^\)", SWITCHER.read_text(), re.M | re.S).group(1)
     found = re.findall(r'^\s*"([^":]+):([^"]+)"', block, re.M)
-    for name, script, after in EXTRA:
+    for name, script, after in [] if STAR else EXTRA:
         at = next((i + 1 for i, t in enumerate(found) if t[1] == after), len(found))
         found.insert(at, (name, script))
     out = []
@@ -61,9 +65,9 @@ def main():
     items = themes()
     data = {"themes": items, "current": 0, "monitor": focused_monitor()}
     try:
-        # A starship theme opens on its p10k counterpart.
+        # A starship theme opens on its p10k counterpart, and the other way round.
         active = CURRENT.read_text().strip().removesuffix("_star")
-        data["current"] = next(i for i, t in enumerate(items) if t["script"] == active)
+        data["current"] = next(i for i, t in enumerate(items) if t["script"].removesuffix("_star") == active)
     except (OSError, StopIteration):
         pass
     c = subprocess.run([BIN / "volume-osd-colors"], capture_output=True, text=True).stdout.split()
