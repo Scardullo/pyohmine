@@ -20,7 +20,7 @@ BACKUP="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 # Not explicitly installed on the source PC (pulled in as deps), but called directly by the
 # configs/scripts: playerctl (waybar/hypr media keys), wpctl (volume keys), brightnessctl
 # (brightness keys), curl (weather), python (pokefetch, rofi-name-popup, claude-usage,
-# visualizer-menu, dock-menu), rsync
+# visualizer-menu, dock-menu, nvim-picker), rsync
 # (this script), gtk-layer-shell (built into rofi-name-label, volume-osd, claude-osd, clock-osd, arch-osd, pyohmine-welcome and pyohmine-keybinds below),
 # libpulse, json-glib and at-spi2-core (volume-osd / claude-osd: volume events, Hyprland socket
 # replies, waybar's module position), virt-viewer and openssh (theme-scripts/vm: opens Proxmox VMs).
@@ -169,6 +169,10 @@ install_dotfiles() {
   # Wallpaper picker (SUPER+SPACE and the main menu): config/quickshell/wallpaper-picker and
   # theme-scripts/wallpaper-picker, placed above too. It makes its thumbnails with imagemagick.
   command -v magick >/dev/null || warn "magick is missing (imagemagick): the wallpaper picker needs it for thumbnails"
+  # Nvim colorscheme picker (SUPER+N): config/quickshell/nvim-picker and theme-scripts/nvim-picker,
+  # placed above too. Its cards are the templates in config/nvim; their colors show once nvim has
+  # been opened and has installed its plugins.
+  command -v nvim >/dev/null || warn "nvim is missing (neovim): the nvim colorscheme picker needs it"
 
   # Older setups put the per-theme scripts in /usr/local/bin too. Those stale copies shadow
   # the current ones in ~/.local/bin wherever /usr/local/bin comes first in PATH, so remove them.
@@ -411,6 +415,7 @@ fi
 msg "Done. Reboot, log in through sddm, and pick a theme with SUPER+O (p10k) or ALT+SPACE (starship)."
 echo "     A welcome screen explains the keybinds at first login (show it again: pyohmine-welcome)."
 echo "     SUPER+SPACE switches wallpaper, SUPER+/ lists all keybinds."
+echo "     SUPER+N switches nvim's colorscheme (open nvim once first, so it can install its plugins)."
 echo "     SUPER+Q closes a window, SUPER+PAGE UP/DOWN goes to the previous/next workspace."
 echo "     SUPER+A opens the desktop visualizer's settings, SUPER+I the dock's."
 echo "     The Claude usage module on waybar needs a Claude login: run claude once and sign in."

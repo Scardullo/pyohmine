@@ -152,6 +152,7 @@ static GtkWidget *build_card(void) {
         { "SUPER + ENTER", "Terminal" },
         { "SUPER + Q",     "Close window" },
         { "SUPER + SPACE", "Wallpapers" },
+        { "SUPER + N",     "Nvim themes" },
         { "SUPER + T",     "Date &amp; time" },
         { "SUPER + U",     "Claude usage" },
         { "SUPER + A",     "Visualizer settings" },

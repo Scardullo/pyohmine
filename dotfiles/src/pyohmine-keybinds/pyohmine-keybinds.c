@@ -151,6 +151,7 @@ static GtkWidget *build_card(void) {
         { "SUPER + O",     "Themes (<b>p10k</b>)" },
         { "ALT + SPACE",   "Themes (<b>starship</b>)" },
         { "SUPER + SPACE", "Wallpapers" },
+        { "SUPER + N",     "Nvim themes" },
         { "SUPER + T",     "Date &amp; time" },
         { "SUPER + U",     "Claude usage" },
         { "SUPER + A",     "Visualizer settings" },

@@ -17,6 +17,7 @@
 | SUPER + O                | Theme switcher (p10k)                |
 | ALT + SPACE              | Theme switcher (starship)            |
 | SUPER + SPACE            | Wallpaper switcher                   |
+| SUPER + N                | Nvim colorscheme switcher            |
 | SUPER + U                | Claude usage                         |
 | SUPER + T                | Date and time                        |
 | SUPER + A                | Visualizer settings                  |

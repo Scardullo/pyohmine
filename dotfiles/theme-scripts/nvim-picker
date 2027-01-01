@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Slanted-card nvim colorscheme picker (~/.config/quickshell/nvim-picker).
+
+Like theme-picker, but the cards are the templates in ~/.config/nvim: every *.lua there, other than
+init.lua, that has a "-- Colorscheme" section. Picking one copies that section into init.lua (and the
+template's color scheme plugin, if init.lua lacks it); the rest of init.lua is left alone. Open nvims
+change too. Running it again while it is open closes it.
+  nvim-picker                open / close
+  nvim-picker --apply NAME   switch to NAME.lua without the picker
+"""
+import json, os, re, subprocess, sys, tempfile
+from pathlib import Path
+
+HOME = Path.home()
+NVIM = HOME / ".config/nvim"
+INIT = NVIM / "init.lua"
+CACHE = HOME / ".cache/nvim-picker.json"      # template -> [mtime, palette], so nvim is asked once
+BACKUP = HOME / ".local/state/nvim-picker/init.lua.bak"
+RUNTIME = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+NAMES = {"vscode": "VS Code", "vscode-hc": "VS Code High Contrast", "tokyonight": "Tokyo Night"}
+
+# The lines between the "Colorscheme" header and the next header.
+SECTION = re.compile(r"(?<=\n)-- =+\n-- Colorscheme\n-- =+\n(.*?)(?=^-- =+\n|\Z)", re.M | re.S)
+# The one-line plugin specs listed under "-- Color schemes".
+PLUGINS = re.compile(r"^[ \t]*-- Color schemes[ \t]*\n((?:[ \t]*\{.*\},?[ \t]*\n)*)", re.M)
+
+# Prints the colors a section gives: terminal colors 1-7, or the syntax colors if it sets none.
+PROBE = r"""
+vim.o.termguicolors = true
+for _, d in ipairs(vim.fn.glob(vim.fn.stdpath("data") .. "/lazy/*", true, true)) do vim.opt.rtp:append(d) end
+dofile(vim.env.NVIM_PICKER_SECTION)
+local function hl(group, key)
+  local c = vim.api.nvim_get_hl(0, { name = group, link = false })[key]
+  return c and ("#%06x"):format(c)
+end
+local fg = hl("Normal", "fg") or "#dddddd"
+local syntax = { "Error", "String", "Type", "Function", "Statement", "Operator", "Normal" }
+local out = { bg = hl("Normal", "bg") or "#000000", fg = fg, colors = {} }
+for i, group in ipairs(syntax) do
+  out.colors[i] = vim.g["terminal_color_" .. i] or hl(group, "fg") or fg
+end
+io.stdout:write("\nPALETTE" .. vim.json.encode(out) .. "\n")
+"""
+
+
+def section(text):
+    m = SECTION.search(text)
+    return m.group(1).strip() if m else None
+
+
+def templates():
+    """(path, section) of every template."""
+    found = ((p, section(p.read_text())) for p in sorted(NVIM.glob("*.lua")) if p != INIT)
+    return [(p, s) for p, s in found if s]
+
+
+def probe(code):
+    with tempfile.TemporaryDirectory() as d:
+        sec, script = Path(d, "section.lua"), Path(d, "probe.lua")
+        sec.write_text(code)
+        script.write_text(PROBE)
+        r = subprocess.run(["nvim", "--headless", "-u", "NONE", "-i", "NONE", "-c", f"luafile {script}", "-c", "qa!"],
+                           capture_output=True, text=True, timeout=15, env={**os.environ, "NVIM_PICKER_SECTION": str(sec)})
+    m = re.search(r"^PALETTE(.*)$", r.stdout, re.M)
+    if not m:
+        raise ValueError(r.stderr.strip() or "no colors")
+    return json.loads(m.group(1))
+
+
+def themes():
+    try:
+        old = json.loads(CACHE.read_text())
+    except (OSError, ValueError):
+        old = {}
+    new, out = {}, []
+    for p, code in templates():
+        entry = old.get(p.stem)
+        if not entry or entry[0] != p.stat().st_mtime_ns:
+            try:
+                entry = [p.stat().st_mtime_ns, probe(code)]
+            except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+                # Most likely a plugin that isn't installed yet: still listed, without colors.
+                print(f"no palette for {p.name}: {e}", file=sys.stderr)
+                entry = None
+        if entry:
+            new[p.stem] = entry
+        name = NAMES.get(p.stem) or p.stem.replace("-", " ").replace("_", " ").title()
+        out.append({"name": name, "script": p.stem, "section": code,
+                    **(entry[1] if entry else {"bg": "#000000", "fg": "#dddddd", "colors": []})})
+    if new != old:
+        CACHE.parent.mkdir(parents=True, exist_ok=True)
+        CACHE.write_text(json.dumps(new))
+    return out
+
+
+def notify(title, body):
+    subprocess.run(["notify-send", "-a", "nvim-picker", title, body], stderr=subprocess.DEVNULL)
+
+
+def recolor_open(code):
+    """Run the section in every open nvim. ColorScheme is what makes lualine follow; vscode.load() doesn't fire it."""
+    script = RUNTIME / "nvim-picker-apply.lua"
+    script.write_text('local fired = false\n'
+                      'local id = vim.api.nvim_create_autocmd("ColorScheme", { callback = function() fired = true end })\n'
+                      'local ok, err = pcall(function()\n' + code + '\nend)\n'
+                      'vim.api.nvim_del_autocmd(id)\n'
+                      'if ok and not fired then vim.api.nvim_exec_autocmds("ColorScheme", { pattern = vim.g.colors_name }) end\n'
+                      'vim.cmd.redraw({ bang = true })\n'
+                      'return ok and "ok" or tostring(err)\n')
+    for sock in RUNTIME.glob("nvim.*.*"):
+        if not sock.is_socket():
+            continue
+        try:
+            r = subprocess.run(["nvim", "--server", str(sock), "--remote-expr", f"luaeval('dofile(_A)', '{script}')"],
+                               capture_output=True, text=True, timeout=3)
+            if (r.stdout + r.stderr).strip() != "ok":
+                print(f"{sock.name}: {(r.stdout + r.stderr).strip()}", file=sys.stderr)
+        except subprocess.TimeoutExpired:      # busy, e.g. waiting at a prompt
+            print(f"{sock.name}: no answer", file=sys.stderr)
+
+
+def apply(name):
+    found = {p.stem: (p, s) for p, s in templates()}
+    if name not in found:
+        sys.exit(f"no template {name}.lua in {NVIM}")
+    path, code = found[name]
+    text = INIT.read_text()
+    now = section(text)
+    if now is None:
+        notify("nvim theme not changed", "init.lua has no Colorscheme section")
+        sys.exit("init.lua has no Colorscheme section")
+    new = SECTION.sub(lambda m: m.group(0)[:m.start(1) - m.start(0)] + SECTION.search(path.read_text()).group(1), text, count=1)
+
+    # Add the template's color scheme plugins that init.lua doesn't list.
+    theirs, ours = PLUGINS.search(path.read_text()), PLUGINS.search(new)
+    if theirs and ours:
+        missing = [l for l in theirs.group(1).splitlines(True)
+                   if (repo := re.search(r'"([^"]+/[^"]+)"', l)) and repo.group(0) not in new]
+        new = new[:ours.end()] + "".join(missing) + new[ours.end():]
+
+    if now not in [s for _, s in found.values()]:      # hand-edited: no template has it
+        BACKUP.parent.mkdir(parents=True, exist_ok=True)
+        BACKUP.write_text(text)
+    if new != text:
+        real = INIT.resolve()
+        tmp = real.with_name(".init.lua.tmp")
+        tmp.write_text(new)
+        tmp.chmod(real.stat().st_mode & 0o777)
+        tmp.replace(real)
+    recolor_open(code)
+
+
+def focused_monitor():
+    try:
+        out = subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True).stdout
+        return next(m["name"] for m in json.loads(out) if m["focused"])
+    except (OSError, ValueError, KeyError, StopIteration):
+        return ""
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--apply":
+        return apply(sys.argv[2])
+    if len(sys.argv) > 1:
+        sys.exit(__doc__)
+    if subprocess.run(["qs", "ipc", "-c", "nvim-picker", "call", "picker", "close"],
+                      capture_output=True).returncode == 0:
+        return
+    items = themes()
+    now = section(INIT.read_text())
+    data = {"themes": items, "monitor": focused_monitor(),
+            "current": next((i for i, t in enumerate(items) if t["section"] == now), 0)}
+    c = subprocess.run([HOME / ".local/bin/volume-osd-colors"], capture_output=True, text=True).stdout.split()
+    if len(c) >= 3:
+        data.update(bg=c[0], fg=c[1], accent=c[2])
+    (RUNTIME / "nvim-picker.json").write_text(json.dumps(data))
+    subprocess.run(["qs", "-c", "nvim-picker", "-d"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+main()
