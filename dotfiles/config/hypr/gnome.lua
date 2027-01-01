@@ -94,8 +94,8 @@ hl.config({
 
         col = {
             -- Catppuccin navy-blue gradient (top -> bottom)
-            active_border   = "rgba(fffcf8ff)",
-            inactive_border = "rgba(fffcf8ff)",
+            active_border   = "rgba(f2c481ff)",
+            inactive_border = "rgba(f2c481ff)",
         },
 
         resize_on_border = false,

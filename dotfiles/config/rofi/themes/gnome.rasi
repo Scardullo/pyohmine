@@ -4,7 +4,7 @@ configuration {
     display-run: "";
     display-window: "";
     show-icons: true;
-    icon-theme: "Gruvbox-Plus-Dark";
+    icon-theme: "Gruvbox-Plus-Gnome";
     font: "Agave Nerd Font Mono 11";
     drun-display-format: "{icon} {name}";
 }
@@ -12,13 +12,13 @@ configuration {
 * {
     bg:     #1c1e1e;
     bg-alt: #282c34;
-    fg:     #fffcf8;
+    fg:     #f2c481;
 
-    selected:#fffcf8;
+    selected:#f2c481;
     active: #98be65;
     urgent: #ff6b5a;
 
-    border-col: #fffcf8;
+    border-col: #f2c481;
 
     background-color: transparent;
     text-color: @fg;

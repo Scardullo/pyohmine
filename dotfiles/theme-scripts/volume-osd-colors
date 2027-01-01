@@ -21,7 +21,7 @@ declare -A KITTY_PALETTE_OVERRIDE=(
   [tokyo-moon]="dracula"
   [tokyo-night-storm]="dracula"
 )
-declare -A ACCENT_IS_FG=( [gruvbox]=1 [silvia]=1 [elemental]=1 [everforest]=1 [brenda]=1 [cream]=1 [everforest-dark-medium]=1 [gnome]=1 )
+declare -A ACCENT_IS_FG=( [gruvbox]=1 [silvia]=1 [elemental]=1 [everforest]=1 [brenda]=1 [cream]=1 [everforest-dark-medium]=1 )
 declare -A ACCENT_OVERRIDE=( [hacker]="#87a987" [hacker_crt]="#33ff33" [rose-pine]="#ebbcba" )
 
 kitty_conf="$KITTY_DIR/kitty.conf"
