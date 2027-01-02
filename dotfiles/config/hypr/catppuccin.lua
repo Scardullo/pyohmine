@@ -90,7 +90,7 @@ hl.config({
         gaps_in  = 10,
         gaps_out = 20,
 
-        border_size = 2,
+        border_size = 0,
 
         col = {
             -- Catppuccin navy-blue gradient (top -> bottom)
@@ -105,11 +105,11 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
+        rounding       = 0,
         rounding_power = 2,
 
-        active_opacity   = 0.95,
-        inactive_opacity = 0.95,
+        active_opacity   = 1.0,
+        inactive_opacity = 1.0,
 
         shadow = {
             enabled      = true,

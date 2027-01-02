@@ -19,13 +19,13 @@ configuration {
 window {
     width: 400px;
     background-color: #282828;
-    border-radius: 12px;
+    border-radius: 0px;
     padding: 12px;
 }
 
 inputbar {
     background-color: #3c3836;
-    border-radius: 8px;
+    border-radius: 0px;
     padding: 8px;
 }
 
@@ -39,7 +39,7 @@ listview {
 }
 
 element {
-    border-radius: 8px;
+    border-radius: 0px;
     padding: 8px;
 }
 

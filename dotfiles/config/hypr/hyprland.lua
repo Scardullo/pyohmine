@@ -90,12 +90,12 @@ hl.config({
         gaps_in  = 10,
         gaps_out = 20,
 
-        border_size = 2,
+        border_size = 0,
 
         col = {
-            -- Nebula accent
-            active_border   = "rgba(7aa2f7ff)",
-            inactive_border = "rgba(7aa2f7ff)",
+            -- Catppuccin navy-blue gradient (top -> bottom)
+            active_border   = "rgba(121b2bff)",
+            inactive_border = "rgba(121b2bff)",
         },
 
         resize_on_border = false,
@@ -105,11 +105,11 @@ hl.config({
     },
 
     decoration = {
-        rounding       = 10,
+        rounding       = 0,
         rounding_power = 2,
 
-        active_opacity   = 0.9,
-        inactive_opacity = 0.9,
+        active_opacity   = 1.0,
+        inactive_opacity = 1.0,
 
         shadow = {
             enabled      = true,
@@ -120,8 +120,8 @@ hl.config({
 
         blur = {
             enabled  = true,
-            size     = 6,    -- medium radius
-            passes   = 3,    -- moderate number of blur passes
+            size     = 5,    -- medium radius
+            passes   = 2,    -- moderate number of blur passes
             vibrancy = 0.05, -- slightly noticeable background enhancement
         },
     },
@@ -278,7 +278,7 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 -- anthonys binds
 -- rofi
 -- hl.bind("SUPER + D", hl.dsp.exec_cmd("rofi -show drun -theme ~/.config/rofi/config.rasi"))
-hl.bind("SUPER + D", hl.dsp.exec_cmd("~/.local/bin/rofi-slide top -show drun -theme ~/.config/rofi/themes/nebula.rasi"))
+hl.bind("SUPER + D", hl.dsp.exec_cmd("~/.local/bin/rofi-slide top -show drun -theme ~/.config/rofi/themes/tokyonight.rasi"))
 hl.bind("ALT + SPACE",      hl.dsp.exec_cmd("~/.local/bin/theme-picker star"))
 hl.bind("SUPER + O",       hl.dsp.exec_cmd("~/.local/bin/theme-picker"))
 hl.bind("SUPER + U",       hl.dsp.exec_cmd("pkill -USR1 -x claude-osd"))   -- Claude usage overlay
