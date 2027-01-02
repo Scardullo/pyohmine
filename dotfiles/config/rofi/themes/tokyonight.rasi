@@ -4,7 +4,7 @@ configuration {
     display-run: "";
     display-window: "";
     show-icons: true;
-    icon-theme: "Gruvbox-Plus-Nebula";
+    icon-theme: "Gruvbox-Plus-TokyoNight";
     font: "JetBrainsMono Nerd Font 11";
     drun-display-format: "{icon} {name}";
     sidebar-mode: false;
@@ -15,11 +15,11 @@ configuration {
     bg-alt:        #313244;
     fg:            #cdd6f4;
 
-    selected:      #7a84e0;
+    selected:      #7aa2f7;
     active:        #a6e3a1;
     urgent:        #f38ba8;
 
-    border-col:    #7a84e0;
+    border-col:    #7aa2f7;
 
     background-color: transparent;
     text-color: @fg;
